@@ -2730,11 +2730,37 @@ voce di cui parla, così resta leggibile anche quando quella voce non c'è più 
 
 ---
 
+## Home Sfere — la schermata Home del telefono
+
+`android-app/home-sfere/` è un progetto Gradle standalone in Kotlin/Compose, `applicationId`
+`com.garsal.home`, APK `releases/HomeSfere-latest.apk` (con la sua scheda `.json`). Si propone ad
+Android come **launcher**: tre pagine da sfogliare col dito — a sinistra **tutte le app** con la
+ricerca, dalla più usata; al centro le **sfere** di AppSphere; a destra le **preferite**, scelte
+tenendo premuta un'app.
+
+- **Non parla col database.** Le sfere arrivano da AppSphere nativa via `SfereProvider`
+  (`content://com.garsal.appsphere.sfere/sfere`), che espone la cache della sua home e risponde
+  **solo a chi ha la stessa firma**. Quali sfere esistono si decide quindi in `PortedApps.kt` e
+  basta. ⚠️ Il prezzo: i punteggi sono quelli dell'ultima apertura di AppSphere. Cambiando le
+  colonne del provider va cambiato anche `SfereDiAppSphere` in `Dati.kt`.
+- Toccare una sfera apre AppSphere con l'extra `route`; `MainActivity` accetta solo le rotte del
+  registro e naviga **dopo** login e impronta.
+- ⚠️ **Le sfere si spostano solo dopo una pressione lunga**: qui strisciare il dito cambia pagina.
+  Le posizioni si salvano, a differenza della home di AppSphere.
+- **L'ordine d'uso ha due fonti** (`Frequenza.kt`, coi test): le aperture fatte dalla Home, che si
+  dimezzano ogni 14 giorni, e — solo se si concede l'accesso ai dati di utilizzo — tutte quelle
+  degli ultimi 7 giorni, che hanno la precedenza. Si riordina al ritorno sulla Home, mai sotto il
+  dito.
+- ⚠️ Su Xiaomi (MIUI/HyperOS) una Home di terze parti di solito fa perdere i gesti a schermo
+  intero: è un limite del sistema, non un difetto dell'app.
+
+---
+
 ## AppSphere nativa — l'unico modulo Android che non è un WebView
 
 `android-app/appsphere-native/` è un progetto Gradle standalone (come `situazione-rosa/` e
-`pressure-tracker/`) e **l'unica app Android della repo scritta davvero in nativo**: schermate in
-Kotlin/Compose, dati da PostgREST via `supabase-kt`. Tutti gli altri moduli caricano una pagina
+`pressure-tracker/`) e **l'unica app Android della repo che porta in nativo le app web**: schermate in
+Kotlin/Compose, dati da PostgREST via `supabase-kt`. Quasi tutti gli altri moduli caricano una pagina
 Netlify dentro una `WebView`.
 
 **Non sostituisce l'APK WebView, gli si affianca.** `applicationId` è `com.garsal.appsphere`

@@ -286,6 +286,17 @@ body {
       </a>
     </div>
 
+    <div class="apk-panel-native">
+      <div>
+        <div class="apk-panel-label">🏠 Android APK</div>
+        <div class="apk-title">Home Sfere</div>
+        <div class="apk-sub" id="hsSub">Schermata Home del telefono</div>
+      </div>
+      <a class="apk-btn-native" id="hsBtn" href="https://apk.garsal.men/HomeSfere-latest.apk" download="HomeSfere.apk">
+        ⬇ Scarica APK
+      </a>
+    </div>
+
     <div class="apk-panel-blocker">
       <div>
         <div class="apk-panel-label">🔐 Android APK</div>
@@ -525,6 +536,7 @@ async function mostraVersione(idSub, idBtn, nomeFile, coda) {
 }
 
 mostraVersione('anSub', 'anBtn', 'AppSphereNative-latest', 'Kotlin/Compose · si affianca a AppSfera Web');
+mostraVersione('hsSub', 'hsBtn', 'HomeSfere-latest', 'Schermata Home del telefono · vuole AppSphere nativa');
 mostraVersione('gaSub', 'gaBtn', 'GarsalApps-latest', 'WebView · dentro l\'app: ☰ → 📱 Versione app');
 // Due flavor dello stesso codice, due APK con applicationId diversi: quindi due
 // schede distinte e non una sola letta due volte — il pacchetto di Teresa non si
