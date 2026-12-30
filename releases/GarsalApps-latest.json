@@ -1,9 +1,9 @@
 {
-  "app": "GarsalApps",
-  "version": "1.0.37",
-  "versionCode": 38,
-  "builtAt": "2026-12-30T00:07:25Z",
-  "commit": "2f68e48db23f986c4f8e43edc8729c31870044f0",
-  "bytes": 57670611,
-  "sha256": "c9c3f4d59ed325e318b77762cc9facc3011dcb616a362f04afc7d8facc6fb088"
+  "app": "AppSfera Web",
+  "version": "1.2.2",
+  "versionCode": 45,
+  "builtAt": "2026-09-10T20:25:29Z",
+  "commit": "258dc20c73679654de44b3365a0c830565a6e48f",
+  "bytes": 57455399,
+  "sha256": "39301d80737701c5e340ddb11a6c773f5c5834672c2bd5d9d6844346c60798b8"
 }
