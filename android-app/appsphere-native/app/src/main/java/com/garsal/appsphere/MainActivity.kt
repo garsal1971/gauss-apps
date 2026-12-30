@@ -40,6 +40,7 @@ import com.garsal.appsphere.abituati.AbituatiScreen
 import com.garsal.appsphere.core.Supabase
 import com.garsal.appsphere.eventslog.EventsLogScreen
 import com.garsal.appsphere.home.HomeScreen
+import com.garsal.appsphere.home.PortedApps
 import com.garsal.appsphere.home.Route
 import com.garsal.appsphere.memo.MemoScreen
 import com.garsal.appsphere.obiettivi.ObiettiviScreen
@@ -48,6 +49,13 @@ import com.garsal.appsphere.spuntiamola.SpuntiamolaScreen
 import com.garsal.appsphere.tafiri.TaFiriScreen
 import com.garsal.appsphere.tasks.TasksScreen
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/**
+ * La schermata da aprire appena si è dentro. Sta fuori dall'Activity perché
+ * fra la richiesta e la navigazione possono esserci il login e l'impronta.
+ */
+private val rottaChiesta = MutableStateFlow<String?>(null)
 
 /**
  * Unica Activity dell'app: tutto il resto è Compose.
@@ -68,6 +76,9 @@ class MainActivity : FragmentActivity() {
         // iniziale (app chiusa) sia in onNewIntent (app già aperta): vanno
         // gestiti tutti e due, o il login riesce solo in uno dei due casi.
         gestisciDeepLink(intent)
+        // Una ricreazione porta ancora l'intent di partenza: la schermata
+        // chiesta allora non va riaperta.
+        if (savedInstanceState == null) leggiRottaChiesta(intent)
 
         setContent {
             AppSphereTheme {
@@ -80,6 +91,20 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         gestisciDeepLink(intent)
+        leggiRottaChiesta(intent)
+    }
+
+    /**
+     * La schermata chiesta da «Home Sfere» toccando una sfera (extra `route`).
+     *
+     * Si accettano solo le rotte del registro: l'Activity è esportata, e una
+     * rotta sconosciuta farebbe cadere la navigazione. Riaprendo dalle app
+     * recenti Android ripropone l'intent di allora, che non è una richiesta.
+     */
+    private fun leggiRottaChiesta(intent: Intent?) {
+        val rotta = intent?.getStringExtra("route") ?: return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (PortedApps.perHtmlFile.values.any { it.route == rotta }) rottaChiesta.value = rotta
     }
 
     /**
@@ -203,6 +228,7 @@ private fun AppRoot(activity: FragmentActivity) {
 @Composable
 private fun Navigazione() {
     val nav = rememberNavController()
+    val chiesta by rottaChiesta.collectAsStateWithLifecycle()
     NavHost(navController = nav, startDestination = Route.HOME) {
         composable(Route.HOME) {
             HomeScreen(onApriApp = { rotta -> nav.navigate(rotta) })
@@ -230,6 +256,16 @@ private fun Navigazione() {
         }
         composable(Route.ABITUATI) {
             AbituatiScreen(onIndietro = { nav.popBackStack() })
+        }
+    }
+
+    // Dopo il NavHost: prima il grafo non c'è ancora e navigare solleverebbe.
+    LaunchedEffect(chiesta) {
+        val rotta = chiesta ?: return@LaunchedEffect
+        rottaChiesta.value = null
+        // Se è già aperta la si lascia com'è, con quel che si stava scrivendo.
+        if (nav.currentDestination?.route != rotta) {
+            nav.navigate(rotta) { popUpTo(Route.HOME) }
         }
     }
 }

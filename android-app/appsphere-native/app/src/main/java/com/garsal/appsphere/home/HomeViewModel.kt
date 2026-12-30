@@ -30,6 +30,12 @@ private data class BollaSalvata(
     val route: String,
 )
 
+/** Dove stanno le bolle in cache: le legge anche [SfereProvider]. */
+internal object CacheBolle {
+    const val PREFS = "appsphere"
+    const val CHIAVE = "bolle_cache"
+}
+
 data class HomeState(
     val bolle: List<Bolla> = emptyList(),
     val avvisi: List<Avviso> = emptyList(),
@@ -72,7 +78,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
-    private val prefs = app.getSharedPreferences("appsphere", Context.MODE_PRIVATE)
+    private val prefs = app.getSharedPreferences(CacheBolle.PREFS, Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Chiude il widget del codice se nessuno lo tocca più: i 15 s del web. */
@@ -259,7 +265,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private companion object {
-        const val CHIAVE_CACHE = "bolle_cache"
+        const val CHIAVE_CACHE = CacheBolle.CHIAVE
         const val CHIAVE_LORDO = "totale_lordo"
         const val CHIAVE_SPESI = "punti_spesi"
 

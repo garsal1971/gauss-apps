@@ -265,6 +265,17 @@ body {
       </a>
     </div>
 
+    <div class="apk-panel-native">
+      <div>
+        <div class="apk-panel-label">🏠 Android APK</div>
+        <div class="apk-title">Home Sfere</div>
+        <div class="apk-sub" id="hsSub">Schermata Home del telefono</div>
+      </div>
+      <a class="apk-btn-native" id="hsBtn" href="/releases/HomeSfere-latest.apk" download="HomeSfere.apk">
+        ⬇ Scarica APK
+      </a>
+    </div>
+
     <div class="apk-panel-blocker">
       <div>
         <div class="apk-panel-label">🔐 Android APK</div>
@@ -490,6 +501,7 @@ async function mostraVersione(idSub, idBtn, nomeFile, coda) {
 }
 
 mostraVersione('anSub', 'anBtn', 'AppSphereNative-latest', 'Kotlin/Compose · si affianca a GarsalApps');
+mostraVersione('hsSub', 'hsBtn', 'HomeSfere-latest', 'Schermata Home del telefono · vuole AppSphere nativa');
 mostraVersione('gaSub', 'gaBtn', 'GarsalApps-latest', 'WebView · dentro l\'app: ☰ → 📱 Versione app');
 
 function copyCode(blockId, btn) {
