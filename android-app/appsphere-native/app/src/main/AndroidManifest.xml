@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
+    <!-- Le notifiche push. Su Android 13+ il permesso si chiede a runtime: senza,
+         `notify` non fa niente e non lo dice, cioè un promemoria che sparisce. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Health Connect — lettura peso, per la sincronizzazione con la bilancia. -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <!-- Senza questo, HC lascia leggere solo i dati scritti nei 30 giorni prima
@@ -16,7 +20,6 @@
         <package android:name="com.google.android.apps.healthdata" />       <!-- HC da Play Store (Android 9-13) -->
         <package android:name="com.android.healthconnect.controller" />     <!-- HC integrato Android 14+ -->
         <package android:name="com.renpho.health" />                        <!-- Renpho — aperta da «⚖️ Salute» -->
-        <package android:name="com.garsal.home" />                          <!-- Home Sfere — SfereProvider ne verifica la firma -->
     </queries>
 
     <application
@@ -68,7 +71,72 @@
             <intent-filter>
                 <action android:name="androidx.health.connect.client.SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
+
+            <!--
+                Riceve i link condivisi (YouTube, Chrome, WhatsApp) e apre Memo
+                con una scheda 🔗 Link già compilata.
+
+                ⚠️ L'intent-filter lo dichiara SOLO questa APK. I due APK
+                (com.garsal.appsphere e com.garsalapps) convivono sullo stesso
+                telefono con lo stesso logo, distinti solo dal fondo nero/bianco:
+                dichiarandolo in tutt'e due, nel menù "Condividi" comparirebbero
+                due voci indistinguibili e toccherebbe indovinare ogni volta.
+                È la stessa ragione per cui hanno due schemi OAuth diversi.
+                Fino alla v1.1.0 lo dichiarava l'APK WebView: la voce si è
+                SPOSTATA qui, non aggiunta.
+
+                android:label sull'intent-filter è quello che Android scrive
+                nel menù "Condividi": dice dove va a finire, mentre il nome
+                dell'app da solo non lo direbbe.
+            -->
+            <intent-filter android:label="Salva in Memo">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
+
+        <!--
+            Le notifiche push dei promemoria (canale 'android' di
+            cm_notification_rules), accanto a quelle di Telegram.
+
+            ⚠️ Tutto questo blocco funziona solo con google-services.json in
+            `app/`: senza, FirebaseApp non si inizializza, il servizio non viene
+            mai svegliato e le push restano spente — l'app, per il resto, gira
+            uguale. Vedi `Push.disponibile()`.
+        -->
+        <service
+            android:name=".notifiche.PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- L'icona e il colore che Firebase usa quando una notifica la disegna
+             lui: qui non succede (i messaggi sono di soli dati), ma se un
+             giorno arrivasse una `notification` payload senza queste due righe
+             comparirebbe il quadrato grigio di sistema. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notifica" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="promemoria" />
+
+        <!-- I pulsanti della notifica: ✅ Fatto, ⏸ 1 ora, e le altre scelte. -->
+        <receiver
+            android:name=".notifiche.AzioniNotifica"
+            android:exported="false" />
+
+        <!-- Il dialogo con gli altri rinvii. Trasparente e fuori dai recenti:
+             non è una schermata dell'app, è un pulsante che chiede «quanto?». -->
+        <activity
+            android:name=".notifiche.RinvioActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!--
             activity-alias richiesto da Android 14+ per apparire in Health Connect.
@@ -86,20 +154,10 @@
             </intent-filter>
         </activity-alias>
 
-        <!--
-            Le sfere per «Home Sfere» (android-app/home-sfere). `exported` senza
-            un permesso nel manifest: chi può leggere lo decide il provider
-            confrontando la firma — vedi SfereProvider.
-        -->
-        <provider
-            android:name=".home.SfereProvider"
-            android:authorities="${applicationId}.sfere"
-            android:exported="true" />
-
         <!-- URL privacy policy richiesto da Health Connect -->
         <meta-data
             android:name="health_privacy_policy_url"
-            android:value="https://garsal.netlify.app/" />
+            android:value="https://garsal.men/" />
 
         <!--
             Serve alla fotocamera per le foto di Memo: lo scatto va scritto in

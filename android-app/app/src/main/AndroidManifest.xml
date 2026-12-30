@@ -60,12 +60,26 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
             </intent-filter>
+            <!--
+                ⚠️ Qui NON c'è l'intent-filter dei link condivisi (ACTION_SEND +
+                text/plain): la voce "Salva in Memo" del menù "Condividi" sta
+                nell'APK nativa (com.garsal.appsphere), dove l'interfaccia della
+                scheda è quella dell'app e non una pagina dentro un WebView.
+
+                Dichiarandolo anche qui, nel menù "Condividi" comparirebbero due
+                voci indistinguibili — i due APK hanno lo stesso logo, distinto
+                solo dal fondo bianco/nero — e toccherebbe indovinare ogni volta.
+                La voce si SPOSTA, non si aggiunge.
+
+                Le immagini restano di qua: l'OCR passa da AndroidBridge e la
+                scheda con la foto la fa memo.html.
+            -->
         </activity>
 
         <!--
             activity-alias richiesto da Android 14+ per apparire in Health Connect.
             HC usa VIEW_PERMISSION_USAGE + HEALTH_PERMISSIONS per trovare le app compatibili.
-            Senza questo, GarsalApps non compare mai nella lista "Le tue app per la salute".
+            Senza questo, AppSfera Web non compare mai nella lista "Le tue app per la salute".
         -->
         <activity-alias
             android:name="ViewPermissionUsageActivity"
@@ -81,7 +95,7 @@
         <!-- URL privacy policy richiesto da Health Connect -->
         <meta-data
             android:name="health_privacy_policy_url"
-            android:value="https://garsal.netlify.app/" />
+            android:value="https://garsal.men/" />
 
         <!-- FileProvider per URI camera (TakePicture) -->
         <provider

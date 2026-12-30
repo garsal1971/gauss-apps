@@ -135,9 +135,30 @@ body {
 }
 .apk-btn-sos:hover { background: #C81E38; }
 
+/* ── PANNELLO APK SPESE IN GIRO ─────────────────────────────────────────────────── */
+/* Verde salita: è il colore dell'app, che con le altre non ha niente a che
+   fare — «Spese in giro» non è una bolla di AppSphere, è un'APK a sé che si apre col
+   codice di un viaggio. */
+.apk-panel-spese {
+  background: linear-gradient(135deg, #0F4536 0%, #0A241C 100%);
+  border: 1px solid #0F6E4F; border-radius: 10px;
+  padding: 10px 12px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.apk-panel-spese .apk-panel-label { color: #86EFAC; }
+.apk-panel-spese .apk-title       { color: #DCFCE7; }
+.apk-panel-spese .apk-sub         { color: #86EFAC; }
+.apk-btn-spese {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: #0F6E4F; color: #fff; font-size: 13px; font-weight: 700;
+  padding: 9px 16px; border-radius: 7px; text-decoration: none;
+  transition: background .15s; white-space: nowrap;
+}
+.apk-btn-spese:hover { background: #0B5239; }
+
 /* ── PANNELLO APK APPSPHERE NATIVA ───────────────────────────────────────── */
 /* Blu dei cerchi olimpici (#0081C8): è l'identità di AppSphere, e distingue
-   a colpo d'occhio l'APK nativo dal verde di GarsalApps (WebView) — i due si
+   a colpo d'occhio l'APK nativo dal verde di AppSfera Web (WebView) — i due si
    installano insieme e vanno saputi tenere separati. */
 .apk-panel-native {
   background: linear-gradient(135deg, #0C4A6E 0%, #082F49 100%);
@@ -230,7 +251,7 @@ body {
       🔗 <span id="tdRunLinkText">Apri GitHub Actions</span>
     </a>
     <div id="tdTokenBox" class="td-token-box" style="display:none;">
-      Sessione non trovata — apri Console (F12) su <a href="https://garsal.netlify.app" target="_blank" style="color:#93c5fd;">garsal.netlify.app</a> ed esegui:
+      Sessione non trovata — apri Console (F12) su <a href="https://garsal.men" target="_blank" style="color:#93c5fd;">garsal.men</a> ed esegui:
       <code>localStorage.getItem('sb_token')</code>, poi incolla qui:<br>
       <textarea id="tdTokenInput" rows="2" placeholder="eyJ..."></textarea>
       <button class="td-btn td-btn-primary" onclick="tdUseToken()" style="width:100%;margin-top:5px;padding:7px;">▶ Avvia con token</button>
@@ -246,10 +267,10 @@ body {
     <div class="apk-panel">
       <div>
         <div class="apk-panel-label">📱 Android APK</div>
-        <div class="apk-title">GarsalApps</div>
+        <div class="apk-title">AppSfera Web</div>
         <div class="apk-sub" id="gaSub">Build aggiornata automaticamente</div>
       </div>
-      <a class="apk-btn" id="gaBtn" href="/releases/GarsalApps-latest.apk" download="GarsalApps.apk">
+      <a class="apk-btn" id="gaBtn" href="https://apk.garsal.men/GarsalApps-latest.apk" download="AppSferaWeb.apk">
         ⬇ Scarica APK
       </a>
     </div>
@@ -258,20 +279,9 @@ body {
       <div>
         <div class="apk-panel-label">⚛️ Android APK</div>
         <div class="apk-title">AppSphere nativa</div>
-        <div class="apk-sub" id="anSub">Kotlin/Compose · si affianca a GarsalApps</div>
+        <div class="apk-sub" id="anSub">Kotlin/Compose · si affianca a AppSfera Web</div>
       </div>
-      <a class="apk-btn-native" id="anBtn" href="/releases/AppSphereNative-latest.apk" download="AppSphereNative.apk">
-        ⬇ Scarica APK
-      </a>
-    </div>
-
-    <div class="apk-panel-native">
-      <div>
-        <div class="apk-panel-label">🏠 Android APK</div>
-        <div class="apk-title">Home Sfere</div>
-        <div class="apk-sub" id="hsSub">Schermata Home del telefono</div>
-      </div>
-      <a class="apk-btn-native" id="hsBtn" href="/releases/HomeSfere-latest.apk" download="HomeSfere.apk">
+      <a class="apk-btn-native" id="anBtn" href="https://apk.garsal.men/AppSphereNative-latest.apk" download="AppSphereNative.apk">
         ⬇ Scarica APK
       </a>
     </div>
@@ -280,9 +290,9 @@ body {
       <div>
         <div class="apk-panel-label">🔐 Android APK</div>
         <div class="apk-title">Smart Blocker</div>
-        <div class="apk-sub">Blocco schedulato 08:00 · 22:00</div>
+        <div class="apk-sub" id="sbSub">Blocco schedulato 08:00 · 22:00</div>
       </div>
-      <a class="apk-btn-blocker" href="/releases/SmartBlocker-latest.apk" download="SmartBlocker.apk">
+      <a class="apk-btn-blocker" id="sbBtn" href="https://apk.garsal.men/SmartBlocker-latest.apk" download="SmartBlocker.apk">
         ⬇ Scarica APK
       </a>
     </div>
@@ -291,9 +301,9 @@ body {
       <div>
         <div class="apk-panel-label">💳 Android APK</div>
         <div class="apk-title">Revolut Teresa</div>
-        <div class="apk-sub">Solo pagamenti con la carta di Teresa</div>
+        <div class="apk-sub" id="stSub">Solo pagamenti con la carta di Teresa</div>
       </div>
-      <a class="apk-btn-blocker" href="/releases/SmartBlockerTeresa-latest.apk" download="RevolutTeresa.apk">
+      <a class="apk-btn-blocker" id="stBtn" href="https://apk.garsal.men/SmartBlockerTeresa-latest.apk" download="RevolutTeresa.apk">
         ⬇ Scarica APK
       </a>
     </div>
@@ -302,9 +312,20 @@ body {
       <div>
         <div class="apk-panel-label">🆘 Android APK</div>
         <div class="apk-title">SOS</div>
-        <div class="apk-sub">Bottone rosso · countdown che blocca il telefono</div>
+        <div class="apk-sub" id="soSub">Bottone rosso · countdown che blocca il telefono</div>
       </div>
-      <a class="apk-btn-sos" href="/releases/Sos-latest.apk" download="Sos.apk">
+      <a class="apk-btn-sos" id="soBtn" href="https://apk.garsal.men/Sos-latest.apk" download="Sos.apk">
+        ⬇ Scarica APK
+      </a>
+    </div>
+
+    <div class="apk-panel-spese">
+      <div>
+        <div class="apk-panel-label">🚲 Android APK</div>
+        <div class="apk-title">Spese in giro</div>
+        <div class="apk-sub" id="sgSub">Le spese di un viaggio in bici, divise fra due</div>
+      </div>
+      <a class="apk-btn-spese" id="sgBtn" href="https://apk.garsal.men/SpeseInGiro-latest.apk" download="SpeseInGiro.apk">
         ⬇ Scarica APK
       </a>
     </div>
@@ -328,14 +349,14 @@ body {
         <div class="card-title">Redirect URL su Supabase — senza questo il login non torna nell'app</div>
         <div class="card-desc">
           Supabase Dashboard → <b>Authentication → URL Configuration → Redirect URLs</b> →
-          aggiungere <code>https://garsal.netlify.app/oauth-callback-native.html</code>.<br>
+          aggiungere <code>https://garsal.men/oauth-callback-native.html</code>.<br>
           <strong>Non</strong> <code>garsalnative://oauth</code>: quello è lo schema con cui la
           pagina-ponte rilancia l'app, e Supabase non lo vede mai. Chrome
           <strong>blocca il salto automatico</strong> da una pagina di login a uno schema custom,
           quindi il login deve atterrare su una pagina <code>https</code> che rimanda all'app col
-          tap dell'utente — è lo stesso giro che GarsalApps fa da
+          tap dell'utente — è lo stesso giro che AppSfera Web fa da
           <code>oauth-callback.html</code>.<br>
-          Se l'elenco ha già una regola con <code>*</code> su <code>garsal.netlify.app</code> è
+          Se l'elenco ha già una regola con <code>*</code> su <code>garsal.men</code> è
           coperto così com'è; se manca, il login finisce sul sito e non torna mai nell'app.
         </div>
         <div class="tags">
@@ -350,14 +371,14 @@ body {
     <div class="card-header">
       <div class="badge setup">APK</div>
       <div class="card-body">
-        <div class="card-title">Si installa <em>accanto</em> a GarsalApps, non al posto suo</div>
+        <div class="card-title">Si installa <em>accanto</em> a AppSfera Web, non al posto suo</div>
         <div class="card-desc">
           <code>applicationId</code> diverso (<code>com.garsal.appsphere</code> contro
           <code>com.garsalapps</code>): i due APK convivono sullo stesso telefono e leggono lo
           stesso database.<br>
           La home nativa mostra <strong>solo le app già portate in Kotlin</strong> — oggi
           Spuntiamola, Obiettivi ed Events Log. Per tutto il resto (Tasks, Finanza, Spese Famiglia…)
-          si continua ad aprire GarsalApps.<br>
+          si continua ad aprire AppSfera Web.<br>
           <b>La prova che conta</b>: spunta un giorno su Spuntiamola dal nativo, poi apri
           <code>spuntiamola.html</code> nel browser — deve esserci, <em>con la stessa emoji</em>.
         </div>
@@ -491,7 +512,10 @@ async function mostraVersione(idSub, idBtn, nomeFile, coda) {
                d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
     sub.innerHTML = '<b>v' + b.version + '</b> (build ' + b.versionCode + ')' + data +
                     ' · ' + mb + ' MB<br>' + coda;
-    btn.href = '/releases/' + nomeFile + '.apk?v=' + encodeURIComponent(b.version);
+    // ⚠️ La scheda sta sul sito, il pacchetto su R2: Cloudflare Pages rifiuta
+    // i file oltre i 25 MiB e il file troppo grosso non fallisce da solo — fallisce
+    // l'intero deploy — quindi le APK sono tutte fuori dal sito.
+    btn.href = 'https://apk.garsal.men/' + nomeFile + '.apk?v=' + encodeURIComponent(b.version);
     btn.title = 'SHA-256: ' + b.sha256;
   } catch (e) {
     // Meglio dirlo che lasciar credere che la versione mostrata sia quella
@@ -500,9 +524,15 @@ async function mostraVersione(idSub, idBtn, nomeFile, coda) {
   }
 }
 
-mostraVersione('anSub', 'anBtn', 'AppSphereNative-latest', 'Kotlin/Compose · si affianca a GarsalApps');
-mostraVersione('hsSub', 'hsBtn', 'HomeSfere-latest', 'Schermata Home del telefono · vuole AppSphere nativa');
+mostraVersione('anSub', 'anBtn', 'AppSphereNative-latest', 'Kotlin/Compose · si affianca a AppSfera Web');
 mostraVersione('gaSub', 'gaBtn', 'GarsalApps-latest', 'WebView · dentro l\'app: ☰ → 📱 Versione app');
+// Due flavor dello stesso codice, due APK con applicationId diversi: quindi due
+// schede distinte e non una sola letta due volte — il pacchetto di Teresa non si
+// installa sopra a quello di Salvatore, e viceversa.
+mostraVersione('sbSub', 'sbBtn', 'SmartBlocker-latest', 'Blocco schedulato 08:00 · 22:00 · dentro l\'app: ☰ → 📱 Versione app');
+mostraVersione('stSub', 'stBtn', 'SmartBlockerTeresa-latest', 'Solo pagamenti con la carta di Teresa · dentro l\'app: ☰ → 📱 Versione app');
+mostraVersione('soSub', 'soBtn', 'Sos-latest', 'Bottone rosso · dentro l\'app: ⚙️ → 📱 Versione app');
+mostraVersione('sgSub', 'sgBtn', 'SpeseInGiro-latest', 'Spese di viaggio in due · dentro l\'app: ⚙️ → 📱 Versione app');
 
 function copyCode(blockId, btn) {
   var pre = document.getElementById(blockId).querySelector('pre');

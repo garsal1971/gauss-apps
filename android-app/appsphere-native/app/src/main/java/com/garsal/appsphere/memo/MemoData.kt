@@ -1,5 +1,9 @@
 package com.garsal.appsphere.memo
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -28,7 +32,8 @@ import java.time.format.DateTimeFormatter
 enum class TipoScheda(val chiave: String, val icona: String, val etichetta: String) {
     NOTA("nota", "📄", "Nota"),
     LISTA("lista", "☑️", "Lista"),
-    DIARIO("diario", "📊", "Diario");
+    DIARIO("diario", "📊", "Diario"),
+    LINK("link", "🔗", "Link");
 
     /** Come `KIND_TITLES` nel web: il nome della Tab. */
     val plurale: String
@@ -36,6 +41,7 @@ enum class TipoScheda(val chiave: String, val icona: String, val etichetta: Stri
             NOTA -> "Note"
             LISTA -> "Liste"
             DIARIO -> "Diari"
+            LINK -> "Link"
         }
 
     /** «Nuova nota», «Nuova lista», «Nuovo diario». */
@@ -44,11 +50,218 @@ enum class TipoScheda(val chiave: String, val icona: String, val etichetta: Stri
             NOTA -> "Nuova nota"
             LISTA -> "Nuova lista"
             DIARIO -> "Nuovo diario"
+            LINK -> "Nuovo link"
         }
 
     companion object {
         fun da(valore: String?): TipoScheda =
             entries.firstOrNull { it.chiave == valore } ?: NOTA
+
+        /**
+         * Come [da], ma distingue «tipo che non conosco» da «tipo che non c'è».
+         *
+         * ⚠️ Serve a non far collassare su [NOTA] un tipo che il web ha e qui
+         * non c'è ancora. Mostrata come nota, quella scheda perderebbe quel che
+         * la rende sé stessa, e **risalvandola il form riscriverebbe il `kind`
+         * sbagliato**: diventerebbe una nota in silenzio, con i suoi dati
+         * agganciati a una riga che non li mostra più. È quello che sarebbe
+         * successo alle schede `'link'` prima che questa implementazione le
+         * conoscesse — oggi nessun tipo è in quello stato, e la guardia resta
+         * per il prossimo.
+         *
+         * Torna `null` in quel caso, e la scheda non viene proprio caricata:
+         * non vederla è meglio che vederla sbagliata e poterla rovinare.
+         * Chiave assente o vuota resta [NOTA] — è il `DEFAULT` del database,
+         * cioè le schede nate prima della colonna.
+         */
+        fun daONull(valore: String?): TipoScheda? =
+            if (valore.isNullOrBlank()) NOTA
+            else entries.firstOrNull { it.chiave == valore }
+    }
+}
+
+/**
+ * Quel che si ricava dall'indirizzo di un 🔗 Link.
+ *
+ * ⚠️ Gemello degli helper `ytIdDa` / `thumbDa` / `hostDa` di `memo.html`, e va
+ * cambiato insieme a loro. In `mm_attachments` c'è **l'url e basta**: id del
+ * video, copertina e nome del sito si ricavano da lui ogni volta, perché un
+ * dato calcolato *e* archiviato sono due verità sullo stesso dato, che
+ * divergono il giorno che una delle due cambia.
+ */
+object Link {
+    /** Le forme in cui YouTube scrive i suoi link. L'id è sempre 11 caratteri. */
+    private val YT =
+        Regex("(?:youtube\\.com/(?:watch\\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\\.be/)([A-Za-z0-9_-]{11})")
+
+    fun idYouTube(url: String): String? = YT.find(url)?.groupValues?.get(1)
+
+    /**
+     * La copertina del video: un url pubblico di `img.youtube.com`, quindi
+     * nessuna API, nessuna chiave e **nessun byte nel bucket**.
+     *
+     * Si usa `hqdefault`, che c'è su ogni video: `maxresdefault` manca sui
+     * video vecchi e darebbe un riquadro rotto. `null` per tutto il resto —
+     * un link che una copertina non ce l'ha mostra il nome del sito, non
+     * un'anteprima inventata.
+     */
+    fun copertina(url: String): String? =
+        idYouTube(url)?.let { id -> "https://img.youtube.com/vi/$id/hqdefault.jpg" }
+
+    /** Il nome del sito, senza `www.`: quel che si legge sotto il titolo. */
+    fun sito(url: String): String = runCatching {
+        java.net.URI(url).host.orEmpty().removePrefix("www.")
+    }.getOrDefault("")
+
+    // ── L'indirizzo prima che sia un indirizzo ───────────────────────────
+    //
+    // Un link condiviso arriva dentro una frase e senza schema: prima di
+    // ricavarne qualunque cosa va tirato fuori e normalizzato.
+
+    /** `normalizzaUrl()` del web: senza schema si intende `https://`. */
+    fun normalizza(url: String): String {
+        val u = url.trim()
+        if (u.isEmpty()) return ""
+        return if (u.startsWith("http://", true) || u.startsWith("https://", true)) u
+        else "https://$u"
+    }
+
+    /**
+     * ⚠️ **Il punto nel nome del sito è il controllo che conta.** Senza, `URI`
+     * accetta «https://ciao» come indirizzo validissimo con host «ciao»: una
+     * parola secca condivisa da un'altra app diventerebbe una scheda link che
+     * non porta da nessuna parte, invece della nota che è. Stessa regola di
+     * `urlValido` nel web.
+     */
+    fun valido(url: String): Boolean = runCatching {
+        val host = java.net.URI(normalizza(url)).host.orEmpty()
+        host.contains('.') || host == "localhost"
+    }.getOrDefault(false)
+
+    /**
+     * Il pezzo di testo condiviso che è un url: le app ci mettono spesso una
+     * frase attorno («Guarda questo video: https://…»). È `primoUrlIn` del web.
+     */
+    fun primoUrl(testo: String): String =
+        Regex("https?://[^\\s]+", RegexOption.IGNORE_CASE).find(testo)?.value.orEmpty()
+
+    // ── Il titolo, quando non lo manda nessuno ───────────────────────────
+    //
+    // Condividendo da YouTube il titolo arriva in `EXTRA_SUBJECT` ed è esatto.
+    // Ma non tutte le app lo mandano, e senza queste due funzioni ogni video
+    // condiviso da lì si chiamerebbe «youtu.be».
+
+    /** Segmenti che non dicono niente: si risale a quello prima. */
+    private val SEGMENTI_MUTI =
+        Regex("^(index|home|default|amp|it|en|article|articolo|video|watch|page|p|s)$", RegexOption.IGNORE_CASE)
+
+    private val ESTENSIONE = Regex("\\.[a-z0-9]{2,5}$", RegexOption.IGNORE_CASE)
+    private val CODA_NUMERICA = Regex("[-_]\\d{3,}$")
+    private val CODA_ESADECIMALE = Regex("[-_][0-9a-f]{8,}$", RegexOption.IGNORE_CASE)
+
+    // Token misto lettere+cifre in coda (…-abc123), ma solo con **almeno tre
+    // cifre**: senza quella soglia «Covid-19» diventerebbe «Covid».
+    private val CODA_MISTA =
+        Regex("[-_](?=[a-z0-9]{6,}$)(?=[a-z]*\\d[a-z0-9]*\\d[a-z0-9]*\\d)[a-z0-9]+$", RegexOption.IGNORE_CASE)
+
+    private val PAROLA = Regex("[a-zà-ÿ]{2,}", RegexOption.IGNORE_CASE)
+
+    /**
+     * L'ultimo pezzo del percorso ripulito: da
+     * «/news/manovra_governo_conti-424193/» esce «Manovra governo conti».
+     *
+     * ⚠️ **Uno slug non è un titolo**: è quel che il sito ha scritto
+     * nell'indirizzo per i motori di ricerca, spesso troncato. È meglio del
+     * nome del sito e peggio del titolo vero — per questo viene dopo
+     * `EXTRA_SUBJECT` e dopo l'oEmbed, mai prima. Su YouTube non si usa
+     * affatto: lì lo slug è l'id del video, che come titolo è peggio del nome
+     * del sito.
+     *
+     * Gemella di `titoloDaSlug()` in `memo.html`, riga per riga.
+     */
+    fun titoloDaSlug(url: String): String {
+        if (idYouTube(url) != null) return ""
+        val pezzi = runCatching {
+            java.net.URI(normalizza(url)).path.orEmpty().split('/').filter { it.isNotBlank() }
+        }.getOrDefault(emptyList())
+
+        // si risale dal fondo: l'ultimo segmento è spesso un id nudo
+        for (pezzo in pezzi.asReversed()) {
+            var s = runCatching { java.net.URLDecoder.decode(pezzo, "UTF-8") }.getOrDefault(pezzo)
+            s = s.replace(ESTENSIONE, "")        // .html, .shtml, .php…
+            s = s.replace(CODA_NUMERICA, "")     // …-424193
+            s = s.replace(CODA_ESADECIMALE, "")  // …-3f9a2b11
+            s = s.replace(CODA_MISTA, "")
+            if (SEGMENTI_MUTI.matches(s)) continue
+            s = s.replace(Regex("[-_+]+"), " ").replace(Regex("\\s+"), " ").trim()
+            if (s.length < 3) continue           // troppo corto per dire qualcosa
+            if (!PAROLA.containsMatchIn(s)) continue  // solo cifre: è un id
+            return s.replaceFirstChar { it.uppercase() }
+        }
+        return ""
+    }
+
+    /**
+     * Il titolo vero di un video, dall'oEmbed di YouTube: nessuna chiave,
+     * nessuna API da abilitare.
+     *
+     * ⚠️ **Fallisce in silenzio e torna stringa vuota**: senza rete, o il
+     * giorno che quell'endpoint chiudesse, la scheda nasce lo stesso col
+     * ripiego. Un titolo è una comodità, non una condizione — e per la stessa
+     * ragione c'è un tetto di attesa: la finestra della scheda non deve restare
+     * appesa a un server che non risponde.
+     */
+    suspend fun titoloYouTube(url: String): String {
+        val id = idYouTube(url) ?: return ""
+        return withContext(Dispatchers.IO) {
+            withTimeoutOrNull(ATTESA_OEMBED_MS) {
+                runCatching {
+                    // sempre la forma canonica: l'oEmbed non accetta /shorts/ né youtu.be
+                    val q = java.net.URLEncoder.encode("https://www.youtube.com/watch?v=$id", "UTF-8")
+                    // ⚠️ I tetti stanno sulla connessione e non solo su
+                    // `withTimeoutOrNull`: una lettura bloccante non si annulla,
+                    // e senza di loro l'attesa la deciderebbe il socket.
+                    val conn = java.net.URL("https://www.youtube.com/oembed?format=json&url=$q")
+                        .openConnection()
+                        .apply {
+                            connectTimeout = ATTESA_OEMBED_MS.toInt()
+                            readTimeout = ATTESA_OEMBED_MS.toInt()
+                        }
+                    val risposta = conn.getInputStream().bufferedReader().use { it.readText() }
+                    (Json.parseToJsonElement(risposta) as? JsonObject)
+                        ?.get("title")?.let { (it as? JsonPrimitive)?.content }
+                        .orEmpty().trim()
+                }.getOrDefault("")
+            }.orEmpty()
+        }
+    }
+
+    private const val ATTESA_OEMBED_MS = 4_000L
+
+    /** Nessun titolo è più lungo di così: è il limite del campo, come nel web. */
+    private const val MAX_TITOLO = 200
+
+    /**
+     * Il titolo di una scheda 🔗 Link nata da una condivisione, nei quattro
+     * gradini del web: `EXTRA_SUBJECT` → oEmbed di YouTube → slug → nome del
+     * sito.
+     *
+     * ⚠️ **Non sovrascrive mai un titolo che c'è**: `oggetto` è quel che ha
+     * mandato l'app che condivide, ed è esatto — un ripiego che ne prendesse il
+     * posto sarebbe un peggioramento silenzioso.
+     *
+     * Differenza di forma dal web, non di risultato: là i gradini sono in due
+     * tempi (prima lo slug, poi l'oEmbed che rimpiazza il provvisorio) perché
+     * il campo è già a schermo mentre si scrive l'url. Qui la scheda si apre
+     * **già compilata**, quindi si aspetta la risposta prima di aprirla — e
+     * solo nel caso raro in cui l'oggetto manchi *e* il link sia di YouTube.
+     */
+    suspend fun titolo(url: String, oggetto: String): String {
+        val dato = oggetto.trim()
+        if (dato.isNotEmpty()) return dato.take(MAX_TITOLO)
+        val vero = titoloYouTube(url)
+        if (vero.isNotEmpty()) return vero.take(MAX_TITOLO)
+        return titoloDaSlug(url).ifBlank { sito(normalizza(url)) }.take(MAX_TITOLO)
     }
 }
 
@@ -71,6 +284,8 @@ data class MmScheda(
     /** Registrazioni di un diario, e la data dell'ultima. */
     val registrazioni: Int = 0,
     val ultimaRegistrazione: String? = null,
+    /** L'indirizzo di un 🔗 Link: una scheda, un allegato. Vuoto sugli altri tipi. */
+    val linkUrl: String = "",
 ) {
     /** Il testo senza tag, per l'anteprima nella scheda e per la ricerca. */
     val anteprima: String get() = MemoHtml.aTestoSemplice(contenuto)
@@ -87,11 +302,14 @@ data class MmScheda(
             val id = testo(o, "id") ?: return null
             val voci = (o["mm_list_items"] as? JsonArray).orEmpty()
             val registrazioni = (o["mm_diary_entries"] as? JsonArray).orEmpty()
+            val allegati = (o["mm_attachments"] as? JsonArray).orEmpty()
             return MmScheda(
                 id = id,
                 titolo = testo(o, "title").orEmpty(),
                 contenuto = testo(o, "content").orEmpty(),
-                tipo = TipoScheda.da(testo(o, "kind")),
+                // un tipo che questa implementazione non conosce (oggi 'link')
+                // si salta invece di diventare una nota — vedi daONull
+                tipo = TipoScheda.daONull(testo(o, "kind")) ?: return null,
                 riservato = testo(o, "riservato")?.toBooleanStrictOrNull() ?: false,
                 fissata = testo(o, "pinned")?.toBooleanStrictOrNull() ?: false,
                 colore = testo(o, "color")?.takeIf { it.isNotBlank() } ?: BIANCO,
@@ -105,6 +323,11 @@ data class MmScheda(
                 vociFatte = voci.count {
                     (it as? JsonObject)?.let { r -> testo(r, "done")?.toBooleanStrictOrNull() } == true
                 },
+                linkUrl = allegati
+                    .mapNotNull { it as? JsonObject }
+                    .firstOrNull { testo(it, "tipo") == "link" }
+                    ?.let { testo(it, "url") }
+                    .orEmpty(),
                 registrazioni = registrazioni.size,
                 ultimaRegistrazione = registrazioni
                     .mapNotNull { (it as? JsonObject)?.let { r -> testo(r, "entry_date") } }

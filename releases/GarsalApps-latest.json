@@ -2,8 +2,8 @@
   "app": "GarsalApps",
   "version": "1.0.37",
   "versionCode": 38,
-  "builtAt": "2026-08-26T06:57:50Z",
-  "commit": "ea15c69bcfa850d3512c7b7f0977744ac0eb71bd",
+  "builtAt": "2026-12-30T00:07:25Z",
+  "commit": "2f68e48db23f986c4f8e43edc8729c31870044f0",
   "bytes": 57670611,
-  "sha256": "71dcf40501952f89304ce76dd217c235858b5887f5926351cb0726228163039d"
+  "sha256": "c9c3f4d59ed325e318b77762cc9facc3011dcb616a362f04afc7d8facc6fb088"
 }

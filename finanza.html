@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GarsalFinanza v1.3.23</title>
+  <title>GarsalFinanza v1.21.2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&family=Darker+Grotesque:wght@700&display=swap" rel="stylesheet" />
@@ -154,6 +154,62 @@
     .portfolio-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     /* ── Table ────────────────────────────────────────────────── */
     .table-wrap { overflow-x: auto; }
+    /* Coperture — ⚠️ le voci NON sono una tabella: tre colonne di importi accanto a una voce
+       che è prosa, coi caratteri di sistema grandi, danno righe alte mezzo schermo con il testo
+       fuori dal bordo destro. Ogni voce è una scheda, e i tre importi una griglia etichettata
+       che va a capo da sé — è la stessa scelta della tabella di «Ti pisasti?» in nativo. */
+    .cov-item { padding: 12px 0; border-top: 1px solid var(--c-border); }
+    .cov-item:first-child { border-top: 0; padding-top: 0; }
+    .cov-vals { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 8px; margin-top: 8px; }
+    .cov-val { background: var(--c-bg); border-radius: 8px; padding: 6px 10px; }
+    .cov-val-label { font-size: .72rem; color: var(--c-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .cov-val-note { font-size: .72rem; color: var(--c-muted); margin-top: 2px; }
+    /* La descrizione di una colonna: l'intestazione della tabella è nowrap e maiuscola, e una
+       frase lì dentro allargherebbe la colonna fino a mandare tutto fuori schermo. Qui va a capo
+       da sé, con un tetto in `ch` che cresce col testo. */
+    .cov-desc { white-space: normal; max-width: 18ch; margin-left: auto; margin-top: 4px;
+                font-weight: 400; text-transform: none; letter-spacing: 0; line-height: 1.35;
+                color: var(--c-muted); }
+    .cov-desc-vuota { font-style: italic; opacity: .7; }
+    /* Il 🎯 dell'intestazione: più grande dei due ✎ che gli stanno sopra, perché risponde a una
+       domanda e non cambia un parametro. Va a capo da sé come la descrizione, e il testo non è
+       maiuscolo — l'intestazione lo è, e una scritta di sei parole in maiuscolo non si legge. */
+    .cov-zero { display: block; width: 100%; margin-top: 6px; padding: 7px 10px;
+                font: 600 .82rem/1.2 var(--font-sans); text-transform: none; letter-spacing: 0;
+                color: #fff; background: var(--c-primary); border: 0; border-radius: 7px;
+                cursor: pointer; text-align: center; white-space: normal; }
+    .cov-zero:hover:not(:disabled) { filter: brightness(1.08); }
+    /* ⚠️ Spento e non tolto: su una colonna già coperta il pulsante non ha niente da cercare, ma
+       farlo sparire lascerebbe un'intestazione diversa dalle altre senza dire perché — e la
+       ragione (la cella verde due righe sotto) si legge solo se il pulsante è ancora lì a
+       dirla nel suo title. È la stessa scelta di una voce esclusa che resta a schermo sbiadita. */
+    .cov-zero:disabled { background: var(--c-border); color: var(--c-muted); cursor: default; }
+    /* Il commento del 🎯: verde quando la scopertura si è annullata, ambra quando il cursore non
+       arriva a tanto — perché quel caso è una risposta diversa, non un dettaglio. */
+    .cov-zero-nota { font-size: .84rem; background: #ecfdf5; border-left: 3px solid #059669;
+                     padding: 8px 10px; border-radius: 0 6px 6px 0; }
+    .cov-zero-nota-no { background: #fffbeb; border-left-color: #d97706; }
+    .cov-tot { border-top: 2px solid var(--c-border); padding-top: 12px; margin-top: 4px; }
+    /* Una voce esclusa dal conto resta a schermo: sbiadita e con gli importi barrati. Sparire
+       sarebbe il modo peggiore di toglierla — un totale più basso senza niente che dica perché. */
+    .cov-off { opacity: .55; }
+    .cov-off .cov-val .mono { text-decoration: line-through; }
+    /* La colonna di riferimento (uscita naturale) si distingue per il fondo azzurro: è l'unica
+       delle quattro date che non è né una scelta né una simulazione INPS, ma il metro con cui
+       si leggono le altre tre. Sta dopo .cov-val perché ne vince il fondo. */
+    .cov-rif { background: #e0f2fe; }
+    .table td.cov-rif, .table th.cov-rif,
+    .table tbody tr:hover td.cov-rif { background: #e0f2fe; }
+    /* ⏳ La macchina del tempo. Va a capo da sé: coi caratteri di sistema grandi i due pulsanti,
+       il mese, il cursore e la percentuale su una riga sola non ci stanno, e il cursore è la
+       cosa che deve restare larga — schiacciato sotto il polpastrello non si trascina. */
+    .cov-time { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cov-time-lab { font-weight: 700; min-width: 9rem; }
+    .cov-time input[type=range] { flex: 1 1 12rem; min-width: 10rem; }
+    /* Una colonna la cui data è già passata resta a schermo, sbiadita: sparire sarebbe il modo
+       peggiore di dirlo — un piano in meno senza niente che spieghi perché. */
+    .cov-past { opacity: .5; }
+    .table td.cov-past, .table th.cov-past { opacity: .5; }
     .table { width: 100%; border-collapse: collapse; font-size: .86rem; }
     .table th { text-align: left; font-size: .72rem; font-weight: 600; color: var(--c-muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 10px 9px; white-space: nowrap; }
 .table th.th-has-filter { color: var(--c-primary); }
@@ -372,13 +428,22 @@
     .ca-group-count { font-size: .74rem; color: var(--c-muted); font-weight: 600; }
     .ca-empty { text-align: center; padding: 40px; color: var(--c-muted); font-size: .88rem; }
     @media (max-width: 900px) { .ca-charts { grid-template-columns: 1fr; } }
+
+    /* ── Descrizione del prodotto: la ℹ️ e il suo riquadro ──────────────────
+       Il `title` nativo al tocco non compare, ed è sul telefono che serve; il
+       riquadro è quindi nostro, in `position: fixed` sul body — dentro una
+       tabella che scorre di lato l'overflow lo ritaglierebbe. Vedi
+       `mostraProdTip()`. */
+    .prod-info { background: none; border: 0; padding: 0 2px; margin-left: 4px; cursor: pointer; font-size: .8em; line-height: 1; opacity: .7; vertical-align: middle; }
+    .prod-info:hover, .prod-info:focus-visible { opacity: 1; }
+    #prod-tip { position: fixed; z-index: 3000; display: none; max-width: min(340px, calc(100vw - 16px)); background: var(--c-text); color: #fff; padding: 10px 12px; border-radius: var(--radius-sm); font-size: .82rem; line-height: 1.45; box-shadow: 0 8px 26px rgba(0,0,0,.28); white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
 <!-- ── Garsal Top Bar ──────────────────────────────────────────── -->
 <div id="garsal-top-bar">
   <a href="/" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;flex:1;min-width:0;">
-    <svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="13" cy="15" r="7" fill="rgba(255,255,255,0.85)"/><circle cx="20" cy="7" r="4.5" fill="#00A651"/><circle cx="6" cy="6" r="3.5" fill="#FCB131"/><circle cx="3" cy="17" r="2.5" fill="#1A1A1A"/></svg>
+    <svg width="22" height="22" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#fff"/><circle cx="20" cy="20" r="12" fill="#DE8026"/><circle cx="44" cy="20" r="12" fill="#CA372E"/><circle cx="20" cy="44" r="12" fill="#32974C"/><circle cx="44" cy="44" r="12" fill="#824FA5"/><circle cx="32" cy="32" r="12" fill="#067BC0"/></svg>
     <div id="garsal-top-bar-text">Garsal Apps</div>
   </a>
   <button id="btn-hamburger" class="btn-hamburger" aria-label="Apri menu"><span></span><span></span><span></span></button>
@@ -467,9 +532,10 @@
         <button class="nav-item"        data-action="nav" data-view="reddito">💶 Reddito</button>
       </div>
 
-      <div class="nav-sublabel">Previdenza</div>
+      <div class="nav-sublabel">Piano pensione</div>
       <div class="nav-group">
         <button class="nav-item"        data-action="nav" data-view="previdenza">🏛️ Simulazione INPS</button>
+        <button class="nav-item"        data-action="nav" data-view="coperture">🛡️ Possibili soluzioni</button>
       </div>
 
       <div class="nav-label">Spese</div>
@@ -523,6 +589,7 @@
       <div id="view-other-assets"       class="view"></div>
       <div id="view-reddito"            class="view"></div>
       <div id="view-previdenza"         class="view"></div>
+      <div id="view-coperture"          class="view"></div>
       <div id="view-danaro-rosa"        class="view"></div>
       <div id="view-conto-risparmio"    class="view"></div>
       <div id="view-prodotti"           class="view"></div>
@@ -568,8 +635,8 @@
    ═══════════════════════════════════════════════════════════════ */
 'use strict';
 /* ── Config ─────────────────────────────────────────────────── */
-const APP_VERSION = 'v1.3.23';
-const APP_BUILD   = '2026-08-20T00:30:00Z';
+const APP_VERSION = 'v1.21.2';
+const APP_BUILD   = '2026-09-09T11:40:00Z';
 const _IS_DEV     = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 const SUPABASE_URL      = 'https://jajlmmdsjlvzgcxiiypk.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImphamxtbWRzamx2emdjeGlpeXBrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk5NTU0NjYsImV4cCI6MjA4NTUzMTQ2Nn0.ikaipwxOvIn43epayQ4mSZQkXtin3aaGEPouafwJFxU';
@@ -593,6 +660,17 @@ const S = {
   // Previdenza: stessa scelta di rosaTx/income (null = mai letta). Previsione INPS e storico
   // contributivo si aggiornano di rado e non entrano in nessun calcolo del patrimonio.
   pensionForecast: null, pensionContrib: null,
+  // Coperture per esigenze future: stessa scelta di pensionForecast (null = mai lette).
+  coverage: null,
+  // Le durate dell'uscita concordata (accompagnamento + garden leave + aspettativa) e gli anni
+  // pagati dall'azienda in ciascuno scenario, da cm_settings. null = mai lette; {} = lette e
+  // mai compilate, e allora valgono USCITA_DEFAULT / ACCORDO_DEFAULT.
+  uscita: null, accordoAnni: null,
+  // La percentuale di rivalutazione della ⏳ macchina del tempo, da cm_settings come le altre
+  // tre chiavi del piano. I mesi di spostamento invece stanno qui e basta: vedi `coverageOggi`.
+  rivalutazione: null,
+  covMesi: 0,
+  covZeroNota: null,   // il commento del 🎯, mostrato una volta sola e poi consumato
   funds: [], fundContributions: [], fundParticipants: [], foiIndex: [],
   // Censimento delle banche e dei broker, e i conti che ne sono nati.
   institutions: [],
@@ -833,6 +911,77 @@ async function reload() {
   render();
 }
 /* ── Business logic — costo medio ponderato ──────────────────── */
+/* ── Tassazione delle plusvalenze ──────────────────────────────
+   L'aliquota di un prodotto è il tag TASSAZIONE (`fnz_products.tags`), quello che si sceglie
+   dal form del prodotto e che si vede già come colonna nelle tabelle. Qui diventa un numero.
+
+   ⚠️ Un prodotto senza il tag, o con «ALTRO», si tassa al 26 % — l'aliquota ordinaria italiana —
+   e la pagina dice quanti sono: un 0 % silenzioso gonfierebbe il patrimonio netto proprio dove
+   si sta cercando di essere prudenti, ed è l'errore che non si vede.
+   ⚠️ La tassa si calcola POSIZIONE PER POSIZIONE sulla sola plusvalenza, ed è zero dove si è in
+   perdita: le minusvalenze non compensano le plusvalenze di un'altra posizione, perché quella
+   compensazione passa dallo zainetto fiscale — quando è stata realizzata, entro quanti anni, su
+   quali strumenti — e nessuno di quei dati sta in questa app. Contarla qui darebbe un numero
+   più bello e sbagliato.
+   ⚠️ La liquidità non si tassa: non è una plusvalenza, sono soldi versati e mai investiti. */
+const TAX_RATES = { 'CAP. GAIN 26%': 26, 'AGEVOLATA 12.5%': 12.5, 'PIR': 0, 'ESENTE': 0 };
+const TAX_DEFAULT = 26;
+
+/* ── Regime fiscale degli ASSET (fnz_other_assets.tax_regime) ──
+   Stessi valori del tag dei prodotti più «TFR SEPARATA», che è l'unico a tassare l'importo
+   INTERO e non la sola plusvalenza — il TFR è tassato tutto, non solo la rivalutazione.
+
+   ⚠️ L'aliquota del TFR NON è una costante di legge: è l'aliquota media IRPEF del reddito di
+   riferimento degli ultimi cinque anni, quindi cambia da persona a persona e sta fra il 23 % e
+   il 30 % per la gran parte dei lavoratori dipendenti (fonte: guide alla tassazione TFR 2026,
+   centrofiscale.com e fiscoinvestimenti.it, consultate il 1° settembre 2026 — più lungo il
+   servizio, più bassa l'aliquota). Il 27 % qui è una STIMA di mezzo, e la pagina lo scrive
+   accanto al numero: una percentuale che sembra esatta e non lo è sarebbe peggio di una stima
+   dichiarata. Il valore vero lo dice il conguaglio dell'Agenzia delle Entrate, anni dopo.
+   ⚠️ La rivalutazione annua del TFR ha invece un'imposta sostitutiva del 17 %, già trattenuta
+   anno per anno: non è questa, e non si somma.
+
+   ⚠️ Un regime assente NON vale 26 %, al contrario dei prodotti: su uno strumento finanziario
+   quello è il regime ordinario, su una casa o un'auto un default non esiste — e metterlo
+   significherebbe scrivere una tassa dove non ce n'è nessuna. Niente regime = nessuna imposta
+   stimata, e la riga lo dice. */
+const TAX_TFR_SEPARATA = 27;
+const ASSET_TAX_REGIMES = [
+  { key: 'CAP. GAIN 26%',   rate: 26,                 base: 'plus',   label: 'Capital gain 26 %' },
+  { key: 'AGEVOLATA 12.5%', rate: 12.5,               base: 'plus',   label: 'Agevolata 12,5 %' },
+  { key: 'TFR SEPARATA',    rate: TAX_TFR_SEPARATA,   base: 'intero', label: `TFR — tassazione separata (stima ${TAX_TFR_SEPARATA} %)` },
+  { key: 'PIR',             rate: 0,                  base: 'plus',   label: 'PIR — esente' },
+  { key: 'ESENTE',          rate: 0,                  base: 'plus',   label: 'Esente' },
+  { key: 'ALTRO',           rate: null,               base: 'plus',   label: 'Altro / non so' },
+];
+/* Il netto di un asset, alla sua quota di possesso. Torna sempre un oggetto, e `tax` è null
+   quando l'imposta non si può stimare — che è diverso da zero: «non lo so» e «non si paga»
+   sono due cose che non vanno confuse proprio in un totale. */
+function assetTax(a) {
+  const own    = (parseFloat(a.ownership_percentage) || 100) / 100;
+  const value  = (parseFloat(a.value) || 0) * own;
+  const regime = ASSET_TAX_REGIMES.find(r => r.key === a.tax_regime) || null;
+  if (!regime || regime.rate == null) {
+    return { value, tax: null, net: value, regime, motivo: regime ? 'regime non deciso' : 'tassazione non indicata' };
+  }
+  if (regime.base === 'intero') {
+    const tax = value * regime.rate / 100;
+    return { value, tax, net: value - tax, regime, motivo: null };
+  }
+  const cost = a.cost_basis == null ? null : parseFloat(a.cost_basis) * own;
+  if (cost == null) {
+    return { value, tax: null, net: value, regime, motivo: 'manca il costo di acquisto' };
+  }
+  const plus = Math.max(0, value - cost);
+  const tax  = plus * regime.rate / 100;
+  return { value, tax, net: value - tax, regime, motivo: null };
+}
+function taxRateOf(product) {
+  const tag  = product?.tags?.TASSAZIONE;
+  const nota = tag != null && Object.prototype.hasOwnProperty.call(TAX_RATES, tag);
+  return { rate: nota ? TAX_RATES[tag] : TAX_DEFAULT, dichiarata: nota, tag: tag || null };
+}
+
 function computeHoldings(filter = null) {
   const portfolioId = typeof filter === 'string' ? filter : (filter?.portfolioId ?? null);
   const dossierId   = (filter && typeof filter === 'object') ? (filter.dossierId ?? null) : null;
@@ -868,7 +1017,15 @@ function computeHoldings(filter = null) {
       const currentValue = currentPrice != null ? h.qty * currentPrice : null;
       const pnl          = currentValue != null ? currentValue - h.costBasis : null;
       const pnlPct       = h.costBasis > 0 && pnl != null ? (pnl / h.costBasis) * 100 : null;
-      return { product, qty: h.qty, avgCost, costBasis: h.costBasis, currentPrice, currentValue, pnl, pnlPct, pd };
+      // Senza prezzo il valore ripiega sul costo, come in tutti i totali della pagina: la
+      // plusvalenza è allora zero, e con lei la tassa — non un buco da riempire a occhio.
+      const { rate, dichiarata } = taxRateOf(product);
+      const valoreOggi = currentValue ?? h.costBasis;
+      const plus       = valoreOggi - h.costBasis;
+      const taxDue     = plus > 0 ? plus * rate / 100 : 0;
+      const netValue   = valoreOggi - taxDue;
+      return { product, qty: h.qty, avgCost, costBasis: h.costBasis, currentPrice, currentValue, pnl, pnlPct, pd,
+               taxRate: rate, taxDeclared: dichiarata, taxDue, netValue };
     }).filter(Boolean);
 }
 /* Liquidità di un portafoglio: i soldi versati nel fondo collegato e non ancora usati per
@@ -918,6 +1075,8 @@ function portfolioStats() {
     const dailyChangePct = previousCloseValue > 0
       ? ((titoli - previousCloseValue) / previousCloseValue) * 100
       : null;
+    // Le tasse valgono sui soli titoli; la liquidità entra intera nel netto.
+    const taxDue = h.reduce((s, x) => s + x.taxDue, 0) * own;
     return {
       portfolio: p,
       holdings: h,
@@ -929,6 +1088,9 @@ function portfolioStats() {
       pnlPct: cost > 0 ? (pnl / cost) * 100 : 0,
       previousCloseValue,
       dailyChangePct,
+      taxDue,
+      netValue: tot - taxDue,
+      taxUndeclared: h.filter(x => !x.taxDeclared && x.taxDue > 0).length,
     };
   });
 }
@@ -1066,8 +1228,13 @@ async function syncFundOwnership() {
   }
 }
 /* ── Business logic — loans ──────────────────────────────────── */
-function computeLoanValue(loan) {
-  const today = new Date();
+/* ⚠️ `aData` (ISO) sposta il giorno a cui si calcola il residuo, e serve alla ⏳ macchina del
+   tempo di 🛡️ Possibili soluzioni: senza data si resta a oggi, quindi ogni altro chiamante — la
+   Dashboard, lo snapshot, l'elenco dei debiti — legge esattamente il numero di prima. È il
+   motivo per cui la gemella nella Edge Function `save-snapshot` non va toccata: lei calcola
+   sempre e solo oggi. */
+function computeLoanValue(loan, aData) {
+  const today = aData ? new Date(aData + 'T00:00:00') : new Date();
   const own = (parseFloat(loan.ownership_percentage) || 100) / 100;
 
   if (loan.type === 'MUTUO') {
@@ -1303,6 +1470,37 @@ const fmtOra = ts => {
 // Testo che arriva dalla banca (descrizioni, nomi di controparte) prima di finire in un
 // template HTML: non è scritto da noi e non deve poter chiudere un tag.
 const esc = s => (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* ── La descrizione di un prodotto ────────────────────────────────────────────
+   `fnz_products.description` dice che cos'è quello strumento — se è un fondo,
+   cosa contiene — e si legge dovunque il prodotto compaia, senza aprire la
+   scheda. La ℹ️ c'è **solo dove la descrizione c'è**: un'icona su ogni riga
+   smetterebbe di distinguere le righe che hanno qualcosa da dire.
+   ⚠️ Il testo viaggia in `data-desc` e non si va a rileggere il prodotto per id:
+   così la stessa funzione serve le posizioni, i prezzi e i movimenti, che il
+   prodotto ce l'hanno già in mano. */
+function infoProdotto(prod) {
+  const d = (prod?.description || '').trim();
+  if (!d) return '';
+  return `<button type="button" class="prod-info" data-action="prod-info" data-desc="${esc(d)}" aria-label="Descrizione del prodotto" title="Descrizione">ℹ️</button>`;
+}
+let prodTipEl = null;      // il riquadro, uno solo per pagina
+let prodTipFisso = null;   // la ℹ️ toccata: resta aperto finché non si tocca altrove
+function mostraProdTip(btn) {
+  if (!prodTipEl) { prodTipEl = document.createElement('div'); prodTipEl.id = 'prod-tip'; document.body.appendChild(prodTipEl); }
+  prodTipEl.textContent = btn.dataset.desc || '';
+  // Si misura da fermo in alto a sinistra: partendo dalla posizione di prima, il
+  // riquadro sarebbe già schiacciato contro un bordo e la misura direbbe un'altezza
+  // che non è la sua.
+  prodTipEl.style.cssText = 'display:block;left:0;top:0';
+  const r = btn.getBoundingClientRect(), b = prodTipEl.getBoundingClientRect(), m = 8;
+  const left = Math.max(m, Math.min(r.left + r.width / 2 - b.width / 2, window.innerWidth - b.width - m));
+  const sotto = r.bottom + 6;
+  const top = sotto + b.height > window.innerHeight - m ? Math.max(m, r.top - b.height - 6) : sotto;
+  prodTipEl.style.left = left + 'px';
+  prodTipEl.style.top  = top + 'px';
+}
+function chiudiProdTip() { if (prodTipEl) prodTipEl.style.display = 'none'; prodTipFisso = null; }
 // Orario di scrittura di uno snapshot. Mostra la sola ora quando è stato scritto
 // nel giorno cui lo snapshot si riferisce (il caso normale); se è stato scritto
 // in un altro giorno aggiunge la data, altrimenti l'ora da sola ingannerebbe.
@@ -1721,6 +1919,8 @@ function renderDashboard() {
   const grandPct   = grandCost > 0 ? (grandPnl / grandCost) * 100 : 0;
   
   const grandFullValue = stats.reduce((s, x) => s + (x.totalValue / ((parseFloat(x.portfolio.ownership_percentage) || 100) / 100)), 0);
+  const grandNet   = stats.reduce((s, x) => s + x.netValue, 0);
+  const grandTax   = stats.reduce((s, x) => s + x.taxDue, 0);
 
   const totalLoans = S.loans.reduce((s, l) => s + (computeLoanValue(l).value || 0), 0);
   const totalOther = S.otherAssets.filter(a => a.asset_type !== 'danaro_rosa').reduce((s, a) => s + (parseFloat(a.value) * (parseFloat(a.ownership_percentage) || 100) / 100), 0);
@@ -1758,19 +1958,22 @@ function renderDashboard() {
         <div class="mb-16">
           <div class="kpi-label">Valore totale quota</div>
           <div class="mono text-lg fw-700 pos text-right">${deltaHtml(grandValue, prev ? parseFloat(prev.portafogli_totali) : null)} ${fmtEUR0(grandValue)}</div>
+          <div class="kpi-label mt-4">Al netto delle tasse${grandTax > 0 ? ` (−${fmtEUR0(grandTax)})` : ''}</div>
+          <div class="mono fw-700 text-right">${fmtEUR0(grandNet)}</div>
         </div>
         <div class="table-wrap">
           <table class="table table-2col" style="table-layout:fixed;width:100%">
             <thead>
               <tr>
-                <th style="width:55%">Portafoglio</th>
-                <th class="text-right" style="width:45%">Valore Quota</th>
+                <th style="width:40%">Portafoglio</th>
+                <th class="text-right" style="width:30%">Valore Quota</th>
+                <th class="text-right" style="width:30%">Netto tasse</th>
               </tr>
             </thead>
             <tbody>
               ${stats.length === 0
-                ? `<tr><td colspan="2" class="empty-sm">Nessun portafoglio ancora.</td></tr>`
-                : stats.map(({ portfolio: p, totalValue: tv, pnl, pnlPct, holdings: h }) => {
+                ? `<tr><td colspan="3" class="empty-sm">Nessun portafoglio ancora.</td></tr>`
+                : stats.map(({ portfolio: p, totalValue: tv, netValue: nv, pnl, pnlPct, holdings: h }) => {
                     const prevTv = prevPtfMap[p.id] != null ? parseFloat(prevPtfMap[p.id]) : null;
                     const d = deltaHtml(tv, prevTv);
                     return `
@@ -1784,6 +1987,7 @@ function renderDashboard() {
                       <td class="text-right">
                         <span class="mono fw-600" style="font-size:.85rem">${fmtEUR0(tv)}</span>${d ? `<br><span style="font-size:.72rem">${d}</span>` : ''}
                       </td>
+                      <td class="text-right mono" style="font-size:.85rem">${fmtEUR0(nv)}</td>
                     </tr>`;
                   }).join('')
               }
@@ -1866,7 +2070,7 @@ function renderPortafogli() {
     </div>
     ${S.portfolios.length === 0
       ? `<div class="empty-state"><div class="empty-icon">💼</div><p>Nessun portafoglio ancora.<br/>Creane uno per iniziare.</p></div>`
-      : `<div class="portfolio-grid">${stats.map(({ portfolio: p, totalValue: tv, dailyChangePct }) => `
+      : `<div class="portfolio-grid">${stats.map(({ portfolio: p, totalValue: tv, netValue: nv, taxDue, dailyChangePct }) => `
         <div class="portfolio-card" style="border-top: 4px solid ${p.color}">
           <div class="portfolio-card-header">
             <div>
@@ -1890,6 +2094,9 @@ function renderPortafogli() {
             </div>
           </div>
           <div class="text-sm text-muted mt-12">
+            Al netto delle tasse: <strong>${fmtEUR(nv)}</strong>${taxDue > 0 ? ` <span class="text-muted">(−${fmtEUR(taxDue)})</span>` : ''}
+          </div>
+          <div class="text-sm text-muted mt-2">
             Valore intero: <strong>${fmtEUR(tv / ((parseFloat(p.ownership_percentage) || 100) / 100))}</strong>
           </div>
           <button class="btn btn-outline btn-sm mt-12" data-action="view-portfolio" data-id="${p.id}">Apri →</button>
@@ -1913,6 +2120,9 @@ function renderPortafoglioDetail() {
   const totalPct  = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
   const totalDailyPnl = holdings.reduce((s, h) => s + (h.pd?.change_amt != null ? h.pd.change_amt * h.qty * own : 0), 0);
   const totalDailyPct = (totalTitoli - totalDailyPnl) > 0 ? (totalDailyPnl / (totalTitoli - totalDailyPnl)) * 100 : 0;
+  const totalTax  = holdings.reduce((s, h) => s + h.taxDue, 0) * own;
+  const totalNet  = totalVal - totalTax;
+  const senzaTax  = holdings.filter(h => !h.taxDeclared && h.taxDue > 0).length;
   const txs       = S.transactions.filter(t => t.portfolio_id === portfolio.id);
   const ptfFilters = S.ptfFilters || {};
   let visibleHoldings = holdings;
@@ -1934,6 +2144,7 @@ function renderPortafoglioDetail() {
     </div>
     <div class="kpi-grid">
       ${kpi('Valore portafoglio (quota)', fmtEUR(totalVal),  'neutral')}
+      ${kpi('Netto tasse (quota)',         fmtEUR(totalNet),  'neutral')}
       ${totalCash > 0 ? kpi('di cui liquidità (quota)', fmtEUR(totalCash), 'neutral') : ''}
       ${kpi('Investito (quota)',          fmtEUR(totalCost), 'neutral')}
       ${kpi('P&amp;L (quota)',            fmtEUR(totalPnl),  pnlCls(totalPnl))}
@@ -1948,6 +2159,7 @@ function renderPortafoglioDetail() {
           <div class="card-title">Posizioni aperte (quota del ${portfolio.ownership_percentage || 100}%)</div>
           ${holdings.length > 0 ? `<div class="chart-wrap" style="height:180px;width:280px;flex-shrink:0"><canvas id="chart-ptf-alloc"></canvas></div>` : ''}
         </div>
+        ${senzaTax ? `<p class="text-muted text-sm mb-12">⚠️ ${senzaTax === 1 ? 'Una posizione in guadagno non ha' : `${senzaTax} posizioni in guadagno non hanno`} il tag TASSAZIONE: ${senzaTax === 1 ? 'le è' : 'gli è'} stato applicato il ${TAX_DEFAULT} %, che è l'aliquota ordinaria — mettere il tag dà il numero vero.</p>` : ''}
         ${holdings.length === 0
           ? `<div class="empty-sm">Nessuna posizione. Aggiungi una transazione BUY.</div>`
           : `<div class="table-wrap"><table class="table table-posizioni">
@@ -1961,7 +2173,7 @@ function renderPortafoglioDetail() {
               </th>
               <th>Qtà</th>
               <th>Costo medio</th><th>Prezzo att.</th><th>Var. %</th>
-              <th>Valore (quota)</th><th>P&amp;L (quota)</th><th style="cursor:pointer;user-select:none;white-space:nowrap" data-action="toggle-ptf-pnl-mode" title="${S.ptfPnlMode === 'daily' ? 'Clicca per rendimento totale' : 'Clicca per rendimento giornaliero'}">${S.ptfPnlMode === 'daily' ? 'Var. % 1d ⇄' : 'P&amp;L % ⇄'}</th>
+              <th>Valore (quota)</th><th>Tasse (quota)</th><th>Netto (quota)</th><th>P&amp;L (quota)</th><th style="cursor:pointer;user-select:none;white-space:nowrap" data-action="toggle-ptf-pnl-mode" title="${S.ptfPnlMode === 'daily' ? 'Clicca per rendimento totale' : 'Clicca per rendimento giornaliero'}">${S.ptfPnlMode === 'daily' ? 'Var. % 1d ⇄' : 'P&amp;L % ⇄'}</th>
               ${S.tagCats.map(tc => {
                 const af = ptfFilters[tc.name] || '';
                 return `<th class="${af ? 'th-has-filter' : ''}">${tc.name}
@@ -1973,17 +2185,19 @@ function renderPortafoglioDetail() {
               }).join('')}
             </tr></thead>
             <tbody>${visibleHoldings.length === 0
-              ? `<tr><td colspan="${10 + S.tagCats.length}" style="text-align:center;padding:20px;color:var(--c-muted)">Nessuna posizione corrisponde ai filtri attivi.</td></tr>`
+              ? `<tr><td colspan="${12 + S.tagCats.length}" style="text-align:center;padding:20px;color:var(--c-muted)">Nessuna posizione corrisponde ai filtri attivi.</td></tr>`
               : visibleHoldings.map(h => `
               <tr data-action="open-position-transactions" data-product-id="${h.product.id}" style="cursor:pointer">
                 <td class="mono fw-600">${h.product.symbol}</td>
-                <td><div class="truncate" style="max-width:160px">${h.product.name}</div></td>
+                <td><div class="truncate" style="max-width:160px">${h.product.name}${infoProdotto(h.product)}</div></td>
                 <td>${assetBadge(h.product.asset_type)}</td>
                 <td class="mono">${fmtNum(h.qty)}</td>
                 <td class="mono">${fmtEURc(h.avgCost)}</td>
                 <td class="mono ${pnlCls(h.pd?.change_pct ?? null)}">${h.currentPrice != null ? fmtEURc(h.currentPrice) : '—'}</td>
                 <td class="mono ${pnlCls(h.pd?.change_pct ?? null)}">${h.pd ? fmtPct(h.pd.change_pct) : '—'}</td>
                 <td class="mono fw-600">${fmtEUR(h.currentValue * own)}</td>
+                <td class="mono text-muted" title="${h.taxDeclared ? `Aliquota ${h.taxRate}% dal tag TASSAZIONE` : `Tassazione non indicata: applicato il ${TAX_DEFAULT}%`}">${h.taxDue > 0 ? `−${fmtEUR(h.taxDue * own)}${h.taxDeclared ? '' : ' ⚠️'}` : '—'}</td>
+                <td class="mono fw-600">${fmtEUR(h.netValue * own)}</td>
                 <td class="mono ${pnlCls(h.pnl * own)}">${fmtEUR(h.pnl * own)}</td>
                 <td>${S.ptfPnlMode === 'daily'
                   ? `<span class="badge ${h.pd?.change_pct != null && h.pd.change_pct >= 0 ? 'badge-pos' : 'badge-neg'}">${h.pd ? fmtPct(h.pd.change_pct) : '—'}</span>`
@@ -2126,7 +2340,7 @@ function renderTransazioni() {
             <td><div class="truncate" style="max-width:110px">${ds ? `${ds.bank_name} — ${ds.title}` : '—'}</div></td>
             <td><span class="badge ${t.type === 'BUY' ? 'badge-buy' : 'badge-sell'}">${t.type === 'BUY' ? 'CARICO' : 'SCARICO'}</span></td>
             <td class="mono fw-600">${pr?.symbol ?? '—'}</td>
-            <td><div class="truncate" style="max-width:130px">${pr?.name ?? '—'}</div></td>
+            <td><div class="truncate" style="max-width:130px">${pr?.name ?? '—'}${pr ? infoProdotto(pr) : ''}</div></td>
             <td class="mono">${fmtNum(t.quantity)}</td>
             <td class="mono">${fmtEURc(t.price)}</td>
             <td class="mono fw-600">${fmtEUR(t.quantity * t.price)}</td>
@@ -2161,7 +2375,7 @@ function renderProdotti() {
             </td>
             <td class="mono fw-600">${p.symbol}</td>
             <td class="mono text-sm text-muted">${p.isin || '—'}</td>
-            <td>${p.name}</td>
+            <td>${p.name}${infoProdotto(p)}</td>
             <td>${assetBadge(p.asset_type)}</td>
             <td class="text-muted text-sm">${p.exchange || '—'}</td>
             <td class="mono text-sm">${p.currency}</td>
@@ -2251,6 +2465,7 @@ function renderDossierDetail() {
     </div>
     <div class="kpi-grid">
       ${kpi('Valore Dossier', fmtEUR(totalVal),  'neutral')}
+      ${kpi('Netto tasse',    fmtEUR(totalVal - holdings.reduce((s, h) => s + h.taxDue, 0)), 'neutral')}
       ${kpi('Investito',      fmtEUR(totalCost), 'neutral')}
       ${kpi('P&amp;L',        fmtEUR(totalPnl),  pnlCls(totalPnl))}
       ${kpi('Rendimento',     fmtPct(totalPct),  pnlCls(totalPct))}
@@ -2264,18 +2479,20 @@ function renderDossierDetail() {
             <thead><tr>
               <th>Simbolo</th><th>Nome</th><th>Tipo</th><th>Qtà</th>
               <th>Costo medio</th><th>Prezzo att.</th><th>Var. %</th>
-              <th>Valore</th><th>P&amp;L</th><th>P&amp;L %</th>
+              <th>Valore</th><th>Tasse</th><th>Netto</th><th>P&amp;L</th><th>P&amp;L %</th>
             </tr></thead>
             <tbody>${holdings.map(h => `
               <tr data-action="open-dossier-position-transactions" data-product-id="${h.product.id}" style="cursor:pointer">
                 <td class="mono fw-600">${h.product.symbol}</td>
-                <td><div class="truncate" style="max-width:160px">${h.product.name}</div></td>
+                <td><div class="truncate" style="max-width:160px">${h.product.name}${infoProdotto(h.product)}</div></td>
                 <td>${assetBadge(h.product.asset_type)}</td>
                 <td class="mono">${fmtNum(h.qty)}</td>
                 <td class="mono">${fmtEURc(h.avgCost)}</td>
                 <td class="mono ${pnlCls(h.pd?.change_pct ?? null)}">${h.currentPrice != null ? fmtEURc(h.currentPrice) : '—'}</td>
                 <td class="mono ${pnlCls(h.pd?.change_pct ?? null)}">${h.pd ? fmtPct(h.pd.change_pct) : '—'}</td>
                 <td class="mono fw-600">${fmtEUR(h.currentValue ?? h.costBasis)}</td>
+                <td class="mono text-muted" title="${h.taxDeclared ? `Aliquota ${h.taxRate}% dal tag TASSAZIONE` : `Tassazione non indicata: applicato il ${TAX_DEFAULT}%`}">${h.taxDue > 0 ? `−${fmtEUR(h.taxDue)}${h.taxDeclared ? '' : ' ⚠️'}` : '—'}</td>
+                <td class="mono fw-600">${fmtEUR(h.netValue)}</td>
                 <td class="mono ${pnlCls(h.pnl)}">${h.pnl != null ? fmtEUR(h.pnl) : '—'}</td>
                 <td><span class="badge ${h.pnlPct != null && h.pnlPct >= 0 ? 'badge-pos' : 'badge-neg'}">${fmtPct(h.pnlPct)}</span></td>
               </tr>`).join('')}
@@ -3679,6 +3896,1679 @@ async function deletePensionContribution(id) {
   render();
 }
 
+/* ══════════════ COPERTURE PER ESIGENZE FUTURE ═══════════════════
+   Due colonne che si guardano in faccia: quello che servirà (fabbisogno) e quello con cui ci
+   si arriva (dotazioni). La pagina risponde a una domanda sola — quanto manca — e per questo
+   il riepilogo sta in cima e non in fondo.
+
+   ⚠️ Il fabbisogno NON è un numero solo: si conta fino a una data, e le date sono tre
+   (accompagnamento, anticipata, vecchiaia). «Costo della vita» e «contribuzione alla pensione»
+   sono flussi che durano finché non si smette di lavorare: valgono di più uscendo a vecchiaia
+   che cinque anni prima, ed è esattamente la differenza che si sta cercando di vedere.
+
+   ⚠️ Tutto è AL VALORE ATTUALE, cioè in euro di oggi: un flusso è importo × anni, senza
+   rivalutazione. Le dotazioni sono in euro di oggi per costruzione — sono quello che c'è — e
+   rivalutare il solo fabbisogno metterebbe a confronto due grandezze che non si possono
+   sottrarre. Un domani più caro si tiene in conto scrivendo un importo annuo più alto, che è
+   una scelta visibile nel form, non un moltiplicatore nascosto nel codice.
+
+   ⚠️ Le voci vivono qui in COVERAGE_ITEMS e non nel database, come INCOME_SECTIONS per il
+   reddito: aggiungerne una è una riga di JavaScript, non una migration. In fnz_coverage_items
+   finisce solo quello che l'utente scrive — importo, periodicità, rivalutazione, asset
+   collegato, nota.
+
+   ⚠️ Quattro fonti diverse, e la differenza è la funzionalità:
+     'manuale'   — la cifra la scrive l'utente e basta;
+     'auto'      — la cifra si legge dal vivo dai dati di Finanza (mutuo, portafogli, INPS,
+                   reddito), e l'importo scritto a mano è un OVERRIDE che vince e si toglie col ↺;
+     'asset'     — come 'auto', ma la riga di fnz_other_assets da cui leggere la sceglie
+                   l'utente in tendina: i titoli degli asset non si indovinano dal codice, e una
+                   voce agganciata per nome smetterebbe di leggere il giorno che qualcuno
+                   rinomina «Casa Rosa» in «Casa di Rosa», senza dire niente;
+     'calcolata' — non si scrive e non si archivia: è la scopertura dello scenario. Vale per la
+                   sola assicurazione, che deve coprire quello che manca.
+
+   ⚠️ Una casella vuota resta vuota e non vale zero, come in fnz_income: su una voce manuale
+   dice «non l'ho ancora scritto», su una automatica «vale il dato di Finanza». Le voci senza
+   valore si contano sotto la tabella invece di sparire dal totale in silenzio. */
+
+/* Ada: l'anno scolastico in cui frequenta la classe indicata. Da qui si ricava quando comincia
+   l'università, che è l'unica cosa che alla pagina serve sapere — e si ricava invece di essere
+   scritto a mano, o fra due anni direbbe ancora 2029 senza che niente lo segnali. */
+/* ⚠️ Due durate diverse, e non è una svista: `anniUniversita` (7) è quanto si prevede di
+   MANTENERLA agli studi — laurea più specializzazione — mentre `anniCorsoRegolare` (3+2) è la
+   durata legale del corso, che è quella a cui guarda l'INPS per la pensione ai superstiti di un
+   figlio studente. La prima decide il fabbisogno, la seconda fino a quando quella pensione si
+   incassa: usarne una sola farebbe sbagliare per eccesso l'una o per difetto l'altra. */
+const ADA_SCUOLA = { annoScolastico: 2026, classe: 3, classiSuperiori: 5,
+                     anniUniversita: 7, anniCorsoRegolare: 5, meseInizio: 9 };
+function adaUniversita() {
+  const mancano = ADA_SCUOLA.classiSuperiori - ADA_SCUOLA.classe + 1;   // superiori che restano
+  const inizio  = ADA_SCUOLA.annoScolastico + mancano;
+  const fine    = inizio + ADA_SCUOLA.anniUniversita;
+  /* ⚠️ Le due date VERE, e non i soli anni: servono alla ⏳ macchina del tempo per sapere quanti
+     mesi di mantenimento sono già stati spesi (`coverageResiduo`). Il mese è settembre, che è
+     quando l'anno accademico comincia — contare da gennaio regalerebbe otto mesi di spesa. */
+  const gg = m => `-${String(m).padStart(2, '0')}-01`;
+  const fineCorsoRegolare = inizio + ADA_SCUOLA.anniCorsoRegolare;
+  return { mancano, inizio, fine, anni: ADA_SCUOLA.anniUniversita,
+           da: inizio + gg(ADA_SCUOLA.meseInizio), a: fine + gg(ADA_SCUOLA.meseInizio),
+           fineCorsoRegolare, aCorsoRegolare: fineCorsoRegolare + gg(ADA_SCUOLA.meseInizio) };
+}
+
+/* ── Lo scenario più vicino: quanti anni prima dell'anticipata si esce ──────
+   Non è più un numero solo, ed è la sostanza del piano: l'azienda accompagna alla pensione,
+   ci mette in più un anno di garden leave, e a quello si aggiungono gli anni di aspettativa
+   che ci si prende da sé. Le tre durate si sommano, e ciascuna è una cosa diversa che si
+   tratta con un interlocutore diverso: schiacciarle in un numero solo (i 5 anni fissi di
+   prima) le rendeva impossibili da negoziare una per una.
+
+   ⚠️ Vivono in cm_settings — la tabella chiave/valore della suite — e non in una costante:
+   sono un'ipotesi di trattativa, cioè esattamente il numero che si vuole poter cambiare senza
+   toccare il codice. Non in localStorage, che sarebbe di quel browser e basta: la stessa
+   domanda ci si fa dal PC e dal telefono. Una chiave assente vale come «mai compilato» e si
+   ricade su USCITA_DEFAULT, non su zero — zero direbbe che non si esce affatto prima. */
+const USCITA_CHIAVE  = 'fnz_uscita_anticipata';
+const USCITA_DEFAULT = { accompagnamento: 5, garden_leave: 1, aspettativa: 2 };
+const USCITA_VOCI = [
+  { key: 'accompagnamento', label: 'Accompagnamento', hint: 'Anni che l\'azienda copre accompagnando alla pensione.' },
+  { key: 'garden_leave',    label: 'Garden leave',    hint: 'Anno (o anni) di preavviso non lavorato che l\'azienda concede in più.' },
+  { key: 'aspettativa',     label: 'Aspettativa',     hint: 'Anni di aspettativa non retribuita che ci si prende da sé.' },
+];
+/* La descrizione che si scrive sotto il nome di ogni colonna del riepilogo: una riga di
+   `cm_settings` come le altre due, e non `localStorage` — è un pezzo del piano, non una
+   preferenza di questo browser, e la stessa frase si vuole rileggere dal telefono. */
+const SCENARI_NOTE_CHIAVE = 'fnz_scenari_note';
+/* ⚠️ Gli anni che l'azienda pagherebbe si scrivono UNO PER SCENARIO e non si ricavano dalle
+   durate dell'uscita: l'accordo esiste in un piano e non negli altri — chi lavora fino alla
+   pensione anticipata non ha nessun accompagnamento da farsi pagare — e legarlo alla somma di
+   `uscita()` scriverebbe lo stesso importo in tutte le colonne, che è l'opposto di quel che la
+   riga esiste per mostrare. Stessa chiave/valore dell'uscita, stessa regola: casella vuota vale
+   il valore di partenza e non zero.
+   ⚠️ Zero è invece una risposta buona e voluta — «in questo piano l'azienda non mette niente» —
+   ed è quello che dicono di partenza le due colonne della pensione e la 🌿 uscita naturale, dove
+   non si è trattato niente con nessuno. Resta modificabile dal ✎ anche lì. */
+const ACCORDO_CHIAVE  = 'fnz_accordo_azienda_anni';
+const ACCORDO_DEFAULT = { naturale: 0, accompagnamento: 3, anticipata: 0, vecchiaia: 0 };
+function accordoAnni() {
+  const v = S.accordoAnni || {};
+  const n = k => { const x = parseFloat(v[k]); return Number.isFinite(x) && x >= 0 ? x : ACCORDO_DEFAULT[k]; };
+  return Object.fromEntries(Object.keys(ACCORDO_DEFAULT).map(k => [k, n(k)]));
+}
+function uscita() {
+  const v = S.uscita || {};
+  const n = k => { const x = parseFloat(v[k]); return Number.isFinite(x) && x >= 0 ? x : USCITA_DEFAULT[k]; };
+  const parti = Object.fromEntries(USCITA_VOCI.map(o => [o.key, n(o.key)]));
+  return { ...parti, anni: USCITA_VOCI.reduce((s, o) => s + parti[o.key], 0) };
+}
+function leggiJson(rows, chiave) {
+  let v = rows.find(r => r.key === chiave)?.value ?? null;
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch { v = null; } }
+  return (v && typeof v === 'object') ? v : {};
+}
+// Le due chiavi si leggono insieme: sono due righe della stessa tabella, e due chiamate per
+// disegnare la stessa pagina sarebbero due attese invece di una.
+async function loadUscita() {
+  const rows = await sbQ('cm_settings',
+    `key=in.(${USCITA_CHIAVE},${ACCORDO_CHIAVE},${SCENARI_NOTE_CHIAVE},${RIVALUTA_CHIAVE})&select=key,value`);
+  S.uscita        = leggiJson(rows, USCITA_CHIAVE);
+  S.accordoAnni   = leggiJson(rows, ACCORDO_CHIAVE);
+  S.scenariNote   = leggiJson(rows, SCENARI_NOTE_CHIAVE);
+  S.rivalutazione = leggiJson(rows, RIVALUTA_CHIAVE);
+}
+
+const COVERAGE_ITEMS = [
+  /* ⚠️ L'unica voce con un PERIODO: l'importo è il totale dei sette anni, e spostando la
+     ⏳ macchina del tempo oltre settembre 2029 i mesi già passati sono già stati spesi — quel
+     che resta da coprire è la sola coda. Senza, osservando dal 2033 la pagina chiederebbe di
+     coprire un'università già fatta per metà. Vedi `coverageResiduo`. */
+  { side: 'fabbisogno', key: 'universita',    icon: '🎓', label: 'Mantenimento università di Ada',
+    hint: () => { const u = adaUniversita();
+      return `${u.anni} anni fuori sede, da settembre ${u.inizio} a ${u.fine}: laurea e specializzazione.`; },
+    fonte: 'manuale', periodicita: 'una_tantum', periodo: () => adaUniversita(), prompt: 'universita' },
+  { side: 'fabbisogno', key: 'mutuo',         icon: '🏠', label: 'Estinzione mutuo',
+    hint: () => coverageMesi() ? 'Quanto servirebbe per chiudere il mutuo alla data della barra.'
+                               : 'Quanto servirebbe per chiudere il mutuo oggi.',
+    fonte: 'auto', periodicita: 'una_tantum', allaData: true, auto: coverageMutuoResiduo },
+  { side: 'fabbisogno', key: 'costo_vita',    icon: '🧺', label: 'Costo della vita',
+    hint: () => 'Importo all\'anno, preso a spunto lo stipendio da insegnante.',
+    fonte: 'manuale', periodicita: 'annuo' },
+  { side: 'fabbisogno', key: 'rendita_ada',   icon: '💐', label: 'Rendita per sostentamento Ada o acquisto casa',
+    hint: () => '', fonte: 'manuale', periodicita: 'una_tantum' },
+  /* ⚠️ L'unica voce `detraibile`: la contribuzione volontaria è deducibile dal reddito
+     (art. 10 TUIR), quindi dal ✎ si può chiedere che si conti al netto del risparmio IRPEF
+     che produce — vedi `coverageDetrazione`. Il flag sta sulla riga (`applica_detrazione`)
+     e non qui: è una scelta, non una proprietà della voce. */
+  { side: 'fabbisogno', key: 'pensione',      icon: '🏛️', label: 'Contribuzione alla pensione',
+    hint: () => '',
+    fonte: 'auto', periodicita: 'annuo', auto: coverageContribuzionePensione, detraibile: true },
+  /* Il margine per quello che non si è previsto. È l'ultima voce prima dell'assicurazione, e
+     non è una voce di riempimento: un piano che quadra al centesimo su un orizzonte di dieci
+     anni è un piano che non ha lasciato spazio a niente. Nasce `una_tantum` — un capitale
+     messo da parte — ma è manuale, quindi dal ✎ si può dire «ogni anno» e farla contare come
+     un flusso, e col ☑️/🚫 si toglie dal conto senza cancellarla. */
+  { side: 'fabbisogno', key: 'varie',         icon: '📦', label: 'Varie ed eventuali',
+    hint: () => 'Il margine per quello che non sta nelle voci qui sopra.',
+    fonte: 'manuale', periodicita: 'una_tantum' },
+  // ⚠️ Va per ultima, e non è un caso: il capitale che deve assicurare è la somma delle voci
+  // che la precedono. L'importo qui è il PREMIO annuo della polizza — un costo, come il costo
+  // della vita — mentre il capitale è il parametro del contratto e si legge nel riepilogo: due
+  // grandezze diverse, e sommarle sarebbe come sommare l'affitto al prezzo della casa.
+  { side: 'fabbisogno', key: 'assicurazione', icon: '🛡️', label: 'Assicurazione caso morte e invalidità',
+    hint: () => 'Premio annuo della polizza. Il capitale da assicurare è nel riepilogo qui sopra.',
+    fonte: 'manuale', periodicita: 'annuo', prompt: 'assicurazione' },
+
+  /* ⚠️ Le dotazioni valgono lo STESSO su ogni scenario, ed è la ragione per cui il loro
+     riquadro ha una colonna sola: sono quello che c'è oggi e non si proiettano in avanti — una
+     proiezione sarebbe un rendimento inventato messo accanto a numeri veri. Fino alla v1.17.0
+     ce n'erano quattro per via di 🤝 «Accordo con azienda», l'unica che valesse diverso da una
+     colonna all'altra: da lì è uscita, e sta ora nel **riepilogo** (`coverageAccordo`), che le
+     quattro colonne ce le ha per costruzione. La sua riga in `fnz_coverage_items` resta in
+     archivio e non la legge più nessuno; gli anni per scenario invece si leggono ancora, dalla
+     stessa chiave `cm_settings.fnz_accordo_azienda_anni`. */
+  { side: 'dotazione',  key: 'tfr',           icon: '💼', label: 'TFR',       fonte: 'asset' },
+  { side: 'dotazione',  key: 'casa_rosa',     icon: '🌹', label: 'Casa Rosa', fonte: 'asset' },
+  { side: 'dotazione',  key: 'casa_mia',      icon: '🏡', label: 'Casa Mia',  fonte: 'asset' },
+  { side: 'dotazione',  key: 'finanza',       icon: '📈', label: 'Finanza', fonte: 'auto', auto: coverageFinanza },
+  { side: 'dotazione',  key: 'pensione_ada',  icon: '👛', label: 'Pensione Ada',
+    fonte: 'auto', auto: coveragePensioneAda },
+];
+/* Il capitale della polizza: la riga calcolata del riepilogo.
+   ⚠️ Copre TUTTE le voci di fabbisogno che stanno sopra, e le dotazioni NON si sottraggono: è
+   la scelta prudente, e la ragione è che TFR, case e portafogli il giorno che servissero
+   potrebbero non essere né liquidi né disponibili — la polizza paga comunque. Quanto manca al
+   netto di quello che c'è già lo dice la riga «Scopertura», due righe più su: le due domande
+   convivono nel riepilogo invece di essere schiacciate in un numero solo.
+   ⚠️ Il premio dell'assicurazione resta fuori dal capitale: il costo di una polizza non è una
+   cosa che la polizza stessa deve coprire. */
+const COVERAGE_ASSICURAZIONE = { icon: '🛡️', label: 'Capitale da assicurare',
+  fonte: 'calcolata', prompt: 'assicurazione' };
+function coverageCapitale(sc) {
+  // Le voci escluse non entrano nel capitale, come non entrano nel fabbisogno: il capitale è la
+  // loro somma, e contarci una voce che il totale non conta darebbe due risposte diverse.
+  const voci = coverageVociAttive('fabbisogno').filter(i => i.key !== 'assicurazione');
+  return { total: voci.reduce((s, i) => s + (coverageValoreA(i, sc) || 0), 0),
+           mancanti: voci.filter(i => coverageValoreA(i, sc) == null).length };
+}
+const COVERAGE_SIDES = [
+  { key: 'fabbisogno', icon: '🎯', title: 'Fabbisogno', sub: 'Quello che servirà' },
+  { key: 'dotazione',  icon: '🧰', title: 'Dotazioni',  sub: 'Quello con cui ci si arriva' },
+];
+
+/* ── Le quattro date ──────────────────────────────────────────
+   Vecchiaia e anticipata sono quelle della simulazione INPS (Piano pensione); l'uscita
+   concordata è l'anticipata meno la somma delle tre durate di `uscita()`, e l'uscita naturale
+   l'anticipata meno i 5 anni fissi di USCITA_NATURALE_ANNI. Una data che manca
+   non si inventa: la colonna resta vuota e lo dice, invece di mostrare un fabbisogno contato
+   su un orizzonte immaginario. */
+/* ⚠️ Si sposta di MESI e non di anni interi: le tre durate dell'uscita si scrivono a mano e
+   niente vieta un mezzo anno di preavviso — con setFullYear un 2,5 diventerebbe una data
+   invalida (NaN) invece di sei mesi. */
+function spostaAnni(iso, n) {
+  const d = new Date(iso + 'T00:00:00');
+  d.setMonth(d.getMonth() + Math.round(n * 12));
+  return d.toISOString().slice(0, 10);
+}
+/* ── ⏳ La macchina del tempo ────────────────────────────────────────────────
+   Una barra in cima a 🛡️ Possibili soluzioni sposta il punto di osservazione di mese in mese, e
+   tutta la pagina risponde alla domanda «e se me lo chiedessi allora?».
+
+   ⚠️ **Le quattro date NON si spostano**: sono la pensione che dice l'INPS e le durate della
+   trattativa, e non dipendono da quando ci si fa la domanda. A spostarsi è **da dove si contano
+   gli anni** — quindi i flussi si accorciano — e con lui il debito residuo del mutuo e la
+   rivalutazione di tutto il resto.
+
+   ⚠️ **A «oggi» la pagina mostra esattamente i numeri di adesso**: `coverageMesi()` vale 0, la
+   data di osservazione è oggi e il fattore di rivalutazione è 1 esatto. È la garanzia che la
+   barra non sposti nessun conto finché non la si muove — senza, ogni apertura della pagina
+   direbbe qualcosa di diverso dal giorno prima senza che nessuno l'abbia deciso.
+
+   ⚠️ **Il mese scelto vive in memoria e non in `cm_settings`**: è una lente, non un pezzo del
+   piano. Ritrovarla spostata di tre anni riaprendo la pagina vorrebbe dire leggere numeri
+   proiettati credendoli quelli di oggi, che è il modo peggiore di sbagliarsi. La **percentuale**
+   invece è un'ipotesi come le durate dell'uscita, e sta in `cm_settings`: la stessa domanda ci
+   si fa dal PC e dal telefono. */
+const RIVALUTA_CHIAVE  = 'fnz_rivalutazione';
+const RIVALUTA_DEFAULT = 2;
+function rivalutaPct() {
+  const x = parseFloat((S.rivalutazione || {}).pct);
+  return Number.isFinite(x) && x >= 0 ? x : RIVALUTA_DEFAULT;
+}
+/* Le quattro date in un posto solo: le legge sia `coverageScenarios` per disegnare le colonne
+   sia `coverageMesiMax` per sapere fin dove può arrivare il cursore. Due copie sarebbero due
+   elenchi di date che divergono il giorno che se ne aggiunge una. */
+function coverageDateScenari() {
+  const f   = pensionForecastByScenario();
+  const ant = f.anticipata?.pension_date || null;
+  return { naturale:        ant ? spostaAnni(ant, -USCITA_NATURALE_ANNI) : null,
+           accompagnamento: ant ? spostaAnni(ant, -uscita().anni) : null,
+           anticipata:      ant,
+           vecchiaia:       f.vecchiaia?.pension_date || null };
+}
+/* Il cursore arriva fino alla PIÙ LONTANA delle quattro date, non oltre: dopo la vecchiaia non
+   c'è più nessun piano da guardare. Senza nessuna data (simulazione INPS non compilata) restano
+   vent'anni, così la barra si può comunque muovere invece di essere bloccata su un solo mese. */
+function coverageMesiMax() {
+  const date = Object.values(coverageDateScenari()).filter(Boolean).sort();
+  if (!date.length) return 240;
+  const d = new Date(date.at(-1) + 'T00:00:00'), o = new Date();
+  return Math.max(12, (d.getFullYear() - o.getFullYear()) * 12 + (d.getMonth() - o.getMonth()));
+}
+function coverageMesi() { return Math.max(0, Math.min(S.covMesi || 0, coverageMesiMax())); }
+// ⚠️ La data si scrive con i campi locali e non con `toISOString()`: quella converte in UTC, e
+// una mezzanotte italiana lì dentro è il giorno prima.
+function isoLocale(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+/* La data di osservazione: oggi più i mesi della barra, **stesso giorno del mese**.
+   ⚠️ Il giorno si limita all'ultimo del mese di arrivo: `setMonth` da solo porta il 31 gennaio
+   + 1 mese al 3 marzo, cioè sposta di un mese e due giorni. */
+function coverageDataA(mesi) {
+  const o = new Date(); o.setHours(0, 0, 0, 0);
+  if (!mesi) return isoLocale(o);
+  const m = o.getMonth() + mesi;
+  const ultimo = new Date(o.getFullYear(), m + 1, 0).getDate();
+  return isoLocale(new Date(o.getFullYear(), m, Math.min(o.getDate(), ultimo)));
+}
+function coverageOggi() { return coverageDataA(coverageMesi()); }
+const MESI_IT = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
+                 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+function coverageMeseTesto(mesi) {
+  const d = new Date(coverageDataA(mesi) + 'T00:00:00');
+  return `${MESI_IT[d.getMonth()]} ${d.getFullYear()}`;
+}
+/* Il fattore di rivalutazione alla data di osservazione, `(1+r)^anni`. ⚠️ A «oggi» è 1 **esatto**
+   e non `Math.pow(x, 0)`: il ramo corto è quello che garantisce che nessun numero si muova. */
+function coverageAnniAvanti() { return coverageMesi() / 12; }
+function coverageFattore() {
+  const a = coverageAnniAvanti();
+  return a ? Math.pow(1 + rivalutaPct() / 100, a) : 1;
+}
+function rivaluta(v) { return v == null ? null : v * coverageFattore(); }
+
+/* ⚠️ Gli anni che mancano si contano dalla DATA DI OSSERVAZIONE e non da oggi: è il perno della
+   macchina del tempo, e da qui si accorciano da soli tutti i flussi del fabbisogno. Il
+   `Math.max(0, …)` fa il resto: una data già passata dà zero anni, quindi i flussi valgono zero
+   e i capitali restano quello che sono. */
+function anniFinoA(iso) {
+  if (!iso) return null;
+  const oggi = new Date(coverageOggi() + 'T00:00:00');
+  return Math.max(0, (new Date(iso + 'T00:00:00') - oggi) / 86400000 / 365.25);
+}
+/* Anni interi scritti a parole, che è come si leggono in una frase: «1 anno», «2 anni», e
+   «1,5 anni» dove qualcuno metta un mezzo anno di preavviso. */
+function anniTxt(n) {
+  const t = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+  return `${t} ann${n === 1 ? 'o' : 'i'}`;
+}
+/* ⚠️ La colonna di riferimento, e i suoi 5 anni sono una COSTANTE e non la somma di `uscita()`:
+   è il metro fisso con cui si leggono le altre — «se uscissi cinque anni prima dell'anticipata,
+   senza trattare niente con nessuno, quanto servirebbe?» — e legarla alle durate della trattativa
+   la farebbe muovere insieme a quel che dovrebbe misurare. Cambiando 5+1+2 dal ✎ si sposta la
+   sola 🧭 Uscita concordata; questa resta dov'è. */
+const USCITA_NATURALE_ANNI = 5;
+/* ⚠️ Gli anni di scivolo sono GLI STESSI cinque, e non un secondo numero uguale per caso:
+   l'uscita naturale È l'anticipata meno lo scivolo, e la concordata quello scivolo se lo porta
+   dentro. Un `SCIVOLO_ANNI = 5` scritto accanto sarebbe due verità sullo stesso dato, che
+   divergono il giorno che una delle due cambia. Le due colonne della pensione non ce l'hanno:
+   lì si lavora fino in fondo.
+   ⚠️ La percentuale è quella che si PERDE, non quella che si prende: durante lo scivolo
+   l'azienda paga l'80 %, quindi di reddito ne manca il 20. Scriverla al contrario darebbe un
+   numero quattro volte più grande e altrettanto plausibile. */
+const SCIVOLO_PERSO_PCT = 20;
+function coverageScenarios() {
+  // ⚠️ Le tre durate si sommano e non si sovrappongono: l'azienda accompagna, il garden leave
+  // viene in più, e l'aspettativa si aggiunge ancora — quindi si esce `u.anni` prima
+  // dell'anticipata, non `max()` di qualcosa. Il conto sta in `coverageDateScenari`, che è anche
+  // quello che guarda il cursore della macchina del tempo per sapere fin dove arrivare.
+  const u   = uscita();
+  const d   = coverageDateScenari();
+  const acc = d.accompagnamento, nat = d.naturale, ant = d.anticipata, vec = d.vecchiaia;
+  return [
+    { key: 'naturale',        icon: '🌿', label: 'Uscita naturale', breve: 'Naturale',
+      sub: `Anticipata − ${anniTxt(USCITA_NATURALE_ANNI)}`, date: nat, cls: 'cov-rif',
+      scivolo: USCITA_NATURALE_ANNI },
+    { key: 'accompagnamento', icon: '🧭', label: 'Uscita concordata', breve: 'Uscita',
+      sub: `Anticipata − ${anniTxt(u.anni)}`, date: acc, scivolo: USCITA_NATURALE_ANNI },
+    { key: 'anticipata',      icon: '🚪',  label: 'Pensione anticipata',   breve: 'Anticipata', sub: 'Simulazione INPS', date: ant, scivolo: 0 },
+    { key: 'vecchiaia',       icon: '🏛️', label: 'Pensione di vecchiaia', breve: 'Vecchiaia',  sub: 'Simulazione INPS', date: vec, scivolo: 0 },
+  // ⚠️ Una colonna la cui data è già passata resta nell'elenco, marcata: i suoi flussi valgono
+  // zero (zero anni davanti) e i capitali restano scritti, così si vede cosa si è lasciato
+  // indietro invece di veder sparire una colonna senza spiegazione.
+  ].map(s => ({ ...s, anni: anniFinoA(s.date), anno: s.date ? s.date.slice(0, 4) : '—',
+                passato: !!(s.date && s.date < coverageOggi()) }));
+}
+
+/* Un flusso annuo che dura `anni` (anche frazionari), sommato AL VALORE ATTUALE: importo per
+   anni, e nient'altro.
+   ⚠️ Fino alla v1.4.0 si rivalutava di una percentuale composta, e il fabbisogno usciva in euro
+   del giorno in cui sarebbe stato speso — un numero che non si può confrontare con le dotazioni,
+   che sono in euro di oggi, né con l'importo che si è scritto nel form. Tutta la pagina parla
+   ora in euro di oggi: il confronto torna a essere fra grandezze omogenee, e il costo della vita
+   di domani lo si tiene in conto scrivendo un importo annuo più alto, non moltiplicandolo di
+   nascosto.
+   L'ultimo anno parziale entra per la sua frazione: fermarsi all'anno intero perderebbe fino a
+   undici mesi di spesa. */
+function sommaFlusso(annuo, anni) {
+  if (annuo == null || anni == null) return null;
+  return annuo * anni;
+}
+
+/* Le fonti automatiche. Tornano { value, label } oppure null — null è «il dato non c'è», non
+   zero: un dato assente si vede come voce da compilare, uno zero finto no. */
+/* ⚠️ È l'unica voce che si RICALCOLA alla data della barra invece di rivalutarsi: il piano di
+   ammortamento sa già quanto sarà il residuo quel mese, e moltiplicarlo anche per l'inflazione
+   sarebbe contarlo due volte in senso opposto — un debito che scende non è un costo che sale.
+   Da qui l'`allaData: true` sulla voce in COVERAGE_ITEMS. */
+function coverageMutuoResiduo() {
+  const mutui = (S.loans || []).filter(l => l.type === 'MUTUO');
+  if (!mutui.length) return null;
+  const data  = coverageOggi();
+  const value = mutui.reduce((s, l) => s + (computeLoanValue(l, data).value || 0), 0);
+  const quando = coverageMesi() ? ` al ${fmtDate(data)}` : '';
+  return { value, label: mutui.length === 1
+    ? `Debito residuo di «${esc(mutui[0].name || 'Mutuo')}»${quando}`
+    : `Debito residuo di ${mutui.length} mutui${quando}` };
+}
+// ⚠️ Qui il portafoglio vale il NETTO e non il lordo: una dotazione è quello con cui ci si
+// arriva davvero, e le imposte sulle plusvalenze si pagano vendendo — cioè proprio nel momento
+// in cui questa dotazione servirebbe. È l'unico posto in Finanza dove il netto prende il posto
+// del lordo invece di affiancarlo; la Dashboard, i portafogli e lo snapshot restano al lordo.
+function coverageFinanza() {
+  const stats = portfolioStats();
+  const value = stats.reduce((s, x) => s + x.netValue, 0);
+  const tasse = stats.reduce((s, x) => s + x.taxDue, 0);
+  return { value, label: `Valore quota dei portafogli al netto delle tasse${tasse > 0 ? ` (lordo ${fmtEUR(value + tasse)})` : ''}` };
+}
+/* ── La deduzione fiscale sulla contribuzione alla pensione ─────────────────
+   La contribuzione volontaria è DEDUCIBILE dal reddito (art. 10 TUIR): non abbassa l'imposta,
+   abbassa l'imponibile su cui l'imposta si calcola. Versare X costa quindi X meno l'IRPEF che
+   su quella fetta di reddito non si paga più — e quanto valga dipende dallo scaglione in cui
+   quella fetta cade, non da una percentuale fissa.
+
+   ⚠️ **Il risparmio si calcola per DIFFERENZA**, `IRPEF(reddito) − IRPEF(reddito − X)`, e non
+   moltiplicando X per l'aliquota marginale: una deduzione grossa scavalca lo scaglione, e la
+   parte che scende sotto i 50.000 € vale il 35 % e non il 43 %. Con la moltiplicazione il
+   risparmio uscirebbe più alto del vero — cioè il fabbisogno più basso del vero, che è
+   esattamente l'errore che questa pagina non deve fare.
+
+   ⚠️ **Gli scaglioni sono una costante scritta qui e non un dato**: cambiando la legge si
+   cambia questa riga. Sono quelli in vigore dal 2025 (23 % fino a 28.000 €, 35 % fino a
+   50.000 €, 43 % oltre), e la pagina li scrive accanto al numero come fa col 27 % del TFR: una
+   percentuale che sembra esatta e non lo è sarebbe peggio di una stima dichiarata.
+
+   ⚠️ **Non entrano nel conto le detrazioni da lavoro dipendente né le addizionali** regionale e
+   comunale: è il risparmio sulla sola IRPEF, non quello che si vede in busta. È lo stesso
+   caveat del «Reddito netto» calcolato in 💶 Reddito, e la cella lo dice invece di tacerlo. */
+const IRPEF_SCAGLIONI = [
+  { fino: 28000,    pct: 23 },
+  { fino: 50000,    pct: 35 },
+  { fino: Infinity, pct: 43 },
+];
+function irpefLorda(reddito) {
+  let resta = Math.max(0, reddito || 0), da = 0, imposta = 0;
+  for (const s of IRPEF_SCAGLIONI) {
+    const fetta = Math.min(resta, s.fino - da);
+    if (fetta <= 0) break;
+    imposta += fetta * s.pct / 100;
+    resta -= fetta;
+    da = s.fino;
+  }
+  return imposta;
+}
+/* Il reddito lordo su cui si calcola: 📋 Estratto conto contributivo (Previdenza), somma delle
+   retribuzioni dell'ultimo anno **pieno**.
+
+   ⚠️ «Pieno» è l'anno il cui ultimo periodo finisce il **31 dicembre**, non l'anno con 52
+   settimane utili: dal 2016 al 2020 il part-time ne ha 43 e quegli anni sono interi lo stesso —
+   un criterio sulle settimane li scarterebbe tutti.
+
+   ⚠️ E non è «l'ultimo anno in tabella», che a metà anno è mezzo: nel 2026 varrebbe 28.544 €
+   contro i 60.408 € del 2025, cioè uno scaglione più basso e un risparmio inventato. È la stessa
+   regola di «Pensione Ada» e dell'🤝 accordo con l'azienda, che prendono l'anno più recente CHE
+   CE L'HA e non l'ultimo aperto.
+
+   ⚠️ Le righe dello stesso anno **si sommano**: l'estratto conto spezza l'anno per datore di
+   lavoro e per tipo di contribuzione, e prenderne una sola conterebbe una frazione di stipendio. */
+function redditoEstrattoConto() {
+  const anni = {};
+  for (const r of (S.pensionContrib || [])) {
+    const a = parseInt(String(r.period_start || '').slice(0, 4), 10);
+    if (!Number.isFinite(a)) continue;
+    const v = anni[a] || (anni[a] = { anno: a, lordo: 0, fine: '' });
+    v.lordo += parseFloat(r.income_amount) || 0;
+    if (String(r.period_end || '') > v.fine) v.fine = String(r.period_end || '');
+  }
+  const pieni = Object.values(anni).filter(v => v.fine.slice(5) === '12-31' && v.lordo > 0);
+  return pieni.length ? pieni.reduce((a, b) => (b.anno > a.anno ? b : a)) : null;
+}
+/* Il risparmio d'imposta di una voce deducibile, in **euro di oggi** — cioè prima del fattore
+   della ⏳ macchina del tempo, perché l'IRPEF si calcola su un reddito di oggi e proiettare uno
+   solo dei due addendi darebbe un risparmio che non corrisponde a nessun anno.
+
+   ⚠️ Torna `null` quando la spunta è spenta, e un oggetto **col solo `motivo`** quando la spunta
+   è accesa ma il conto non si può fare: «non l'ho chiesto» e «l'ho chiesto e non si può» sono due
+   cose diverse, e la seconda va detta invece di lasciare la voce al lordo in silenzio. È la stessa
+   scelta di `assetTax().motivo`. */
+function coverageDetrazione(item, lordo) {
+  if (!item.detraibile || coverageRow(item)?.applica_detrazione !== true) return null;
+  const red = redditoEstrattoConto();
+  if (!red) return { motivo: 'nessun anno pieno in 📋 Estratto conto contributivo' };
+  if (lordo == null || !(lordo > 0)) return { motivo: 'la voce non ha ancora un importo' };
+  const risparmio = irpefLorda(red.lordo) - irpefLorda(red.lordo - lordo);
+  const pct = lordo > 0 ? risparmio / lordo * 100 : 0;
+  return { reddito: red.lordo, anno: red.anno, risparmio, pct, netto: lordo - risparmio, lordo,
+    label: `Reddito ${red.anno} da estratto conto ${fmtEUR(red.lordo)} · deduzione di ${fmtEUR(lordo)} `
+         + `= ${fmtEUR(risparmio)} di IRPEF in meno (${pct.toFixed(1).replace('.', ',')} % effettivo), `
+         + `quindi si contano ${fmtEUR(lordo - risparmio)} invece di ${fmtEUR(lordo)}` };
+}
+/* ── 🏛️ Contribuzione alla pensione: quanto costa un anno di contributi ─────
+   Continuare a versare da sé costa l'**aliquota contributiva sulla retribuzione**, non la
+   pensione che se ne ricava: si prende il lordo dell'ultimo anno pieno di 📋 Estratto conto
+   contributivo e se ne conta il 33 %. Il totale della colonna è poi quell'importo per gli anni
+   che mancano alla sua data, come ogni flusso (`periodicita: 'annuo'`).
+
+   ⚠️ **Fino alla v1.19.1 la voce leggeva l'importo LORDO DELLA PENSIONE** dell'ultima simulazione
+   INPS (`fnz_pension_forecast.gross_amount`): è la pensione che si incasserebbe, non il contributo
+   che si versa — due grandezze diverse, e nessuna ragione perché coincidano. La vecchia
+   `coveragePensioneLorda` non la chiama più nessuno ed è stata tolta.
+
+   ⚠️ **I lordo dell'anno si SOMMANO**: l'estratto conto spezza l'anno per datore di lavoro e per
+   tipo di contribuzione — il 2015 e il 2022 hanno due righe a testa — e prenderne una sola
+   conterebbe una frazione di stipendio.
+
+   ⚠️ **Il reddito è quello di `redditoEstrattoConto()`, lo stesso che legge la deduzione**: due
+   letture separate sarebbero due redditi diversi il giorno che una delle due cambia — e la
+   deduzione si calcola proprio su questo importo. Da lì viene anche la regola dell'anno: l'ultimo
+   **pieno** (il cui ultimo periodo finisce il 31 dicembre), non l'ultimo aperto, che a metà anno
+   è mezzo.
+
+   ⚠️ **Il 33 % è una costante scritta qui** (`ALIQUOTA_CONTRIBUTIVA`), come gli scaglioni IRPEF:
+   è l'aliquota IVS del lavoro dipendente, e la pagina la scrive accanto al numero invece di farla
+   sembrare una legge di natura. */
+const ALIQUOTA_CONTRIBUTIVA = 33;
+function coverageContribuzionePensione() {
+  const red = redditoEstrattoConto();
+  if (!red) return null;
+  const annuo = red.lordo * ALIQUOTA_CONTRIBUTIVA / 100;
+  return { value: annuo,
+    label: `Estratto conto ${red.anno} · lordo ${fmtEUR(red.lordo)} × ${ALIQUOTA_CONTRIBUTIVA} % `
+         + `di aliquota contributiva = ${fmtEUR(annuo)} all'anno` };
+}
+/* ⚠️ Si legge da 💶 Reddito → riquadro Redditi, riga «Pensione INPS» dell'anno più recente che
+   ce l'ha — non dall'ultimo anno in tabella: un anno appena aperto e ancora da compilare
+   azzererebbe la voce in silenzio.
+
+   ⚠️ È un importo ANNUO e la dotazione è quanto se ne incasserà in tutto: si moltiplica per gli
+   anni che mancano alla fine del CORSO REGOLARE di Ada (l'ultimo in cui quella pensione spetta a
+   un figlio studente), non per gli anni di mantenimento agli studi del fabbisogno, che sono
+   sette e comprendono la specializzazione. La differenza fra le due durate è scritta accanto ad
+   ADA_SCUOLA.
+
+   ⚠️ La fine si ricava — inizio dell'università più la durata legale del corso — e non si
+   scrive: un 2034 messo a mano fra due anni direbbe ancora 2034 senza che niente lo segnali. Il
+   conto è in anni interi, `2034 − anno in corso`, così il numero si rifà a mente; finito il
+   corso vale zero, che è quello che sarà. */
+/* ── 🤝 Accordo con azienda — la riga del riepilogo ─────────────────────────
+   Quello che l'azienda metterebbe per l'uscita: la retribuzione di un anno per gli anni che si
+   riesce a farsi riconoscere.
+
+   ⚠️ **Non è una voce di `fnz_coverage_items` e non sta nell'elenco delle 🧰 Dotazioni**: quelle
+   hanno una colonna sola perché valgono lo stesso in ogni piano, mentre questa vale DIVERSO da
+   una colonna all'altra — l'accordo esiste nell'uscita concordata e non negli altri, dove si
+   lavora fino alla pensione o si esce senza aver trattato niente. Sta quindi nel riepilogo, che
+   le quattro colonne ce le ha, in una riga sua fra Dotazioni e Scopertura.
+
+   ⚠️ **Entra nella scopertura**: è un capitale che si incasserebbe davvero, quindi si somma alle
+   dotazioni prima di sottrarle al fabbisogno. Nel **capitale da assicurare** invece no, come
+   nessuna dotazione: la polizza paga comunque, un accordo da trattare no.
+
+   ⚠️ La retribuzione si legge da 💶 Reddito, riquadro *Redditi*, riga **UniCredit lordo**
+   dell'anno più recente **che ce l'ha** — la stessa regola di «Pensione Ada», e per la stessa
+   ragione: la tabella del reddito arriva fino all'anno scorso, e prendere «l'ultimo anno in
+   tabella» azzererebbe la voce in silenzio il giorno che si apre un anno da compilare.
+
+   ⚠️ Il netto si stima con la **tassazione separata** (`TAX_TFR_SEPARATA`, 27 %), che è il regime
+   con cui l'incentivo all'esodo viene tassato, non l'IRPEF ordinaria della busta paga. È una
+   stima dichiarata come quella del TFR — l'aliquota vera dipende dal reddito di riferimento degli
+   ultimi cinque anni — e l'etichetta la scrive accanto al numero invece di farla sembrare esatta.
+
+   ⚠️ Senza scenario (una chiamata fuori dalla tabella) non si inventa un orizzonte e si torna
+   `null`, come per un flusso senza data. */
+function coverageAccordoAzienda(sc) {
+  const righe = (S.income || []).filter(r => r.kind === 'lavoro' && r.amount != null);
+  if (!righe.length || !sc) return null;
+  const r     = righe.reduce((a, b) => (b.year > a.year ? b : a));
+  const lordo = parseFloat(r.amount);
+  const netto = lordo * (1 - TAX_TFR_SEPARATA / 100);
+  const anni  = accordoAnni()[sc.key] ?? 0;
+  return { value: netto * anni, anni,
+    label: `Reddito ${r.year} · UniCredit lordo ${fmtEUR(lordo)} − ${TAX_TFR_SEPARATA} % di tassazione separata (stima) = ${fmtEUR(netto)} all'anno` };
+}
+/* ⚠️ Il valore si rivaluta come ogni altro importo scritto in euro di oggi, ma **non passa da
+   `coverageBase`**: non è una riga di `fnz_coverage_items`, quindi non ha un importo scritto a
+   mano da coprire né una periodicità da leggere. La rivalutazione si applica qui, com'è per
+   💼 Redditi da lavoro perso. */
+function coverageAccordo(sc) {
+  const g = coverageAccordoAzienda(sc);
+  return g ? { ...g, value: rivaluta(g.value) } : null;
+}
+/* ⚠️ Quel che resta da incassare si conta dalla DATA DI OSSERVAZIONE e **a mesi**, come la
+   🎓 università (`coverageResiduo`): spostandosi al settembre 2032 la pensione di Ada si incassa
+   per due anni ancora, non per otto. Fino alla v1.21.0 il conto era in anni interi
+   (`2034 − anno in corso`), che si rifà a mente ma lascia la voce **ferma per undici mesi su
+   dodici** — cioè una voce che non risponde alla barra, accanto a una che risponde. L'importo
+   scritto accanto lo dice in mesi, che è il modo di rifarlo a mente adesso. */
+function coveragePensioneAda() {
+  const righe = (S.income || []).filter(r => r.kind === 'pensione' && r.amount != null);
+  if (!righe.length) return null;
+  const r     = righe.reduce((a, b) => (b.year > a.year ? b : a));
+  const annuo = parseFloat(r.amount);
+  const u     = adaUniversita();
+  const mesi  = Math.max(0, mesiFra(coverageOggi(), u.aCorsoRegolare));
+  const fine  = `${MESI_IT[parseInt(u.aCorsoRegolare.slice(5, 7), 10) - 1]} ${u.fineCorsoRegolare}`;
+  return { value: annuo * mesi / 12,
+    label: mesi
+      ? `Reddito ${r.year} · Pensione INPS ${fmtEUR(annuo)}/anno × ${mesiTxt(mesi)}, fino a ${fine} (fine del corso regolare)`
+      : `Reddito ${r.year} · Pensione INPS ${fmtEUR(annuo)}/anno · corso regolare concluso a ${fine}: non se ne incassa più` };
+}
+
+async function loadCoverage() {
+  S.coverage = await sbQ('fnz_coverage_items', 'select=*');
+}
+function coverageRow(item) {
+  return (S.coverage || []).find(r => r.side === item.side && r.item_key === item.key) || null;
+}
+/* ⚠️ Si riceve lo SCENARIO intero e non i soli anni che mancano: oggi tutte le VOCI guardano il
+   solo `sc.anni`, ma una fonte che deve distinguere QUALE colonna si sta disegnando sul filo dei
+   soli anni non potrebbe farlo — è il caso di 🤝 «Accordo con azienda», che per questo non è una
+   voce e vive nel riepilogo. Passare lo scenario intero costa niente e tiene la porta aperta. */
+function coverageAuto(item, sc) {
+  if (item.fonte === 'auto')  return item.auto(sc);
+  if (item.fonte === 'asset') {
+    const id = coverageRow(item)?.linked_other_asset_id;
+    const a  = id ? S.otherAssets.find(x => x.id === id) : null;
+    if (!a) return null;
+    // ⚠️ Anche qui vale il netto, come per «Finanza»: una dotazione è quello con cui ci si
+    // arriva davvero, e l'imposta si paga proprio nel momento in cui servirebbe. Dove non si
+    // può stimare, il valore resta il lordo e l'etichetta dice perché — non si inventa una
+    // tassa, e non si tace che manca.
+    const own = (parseFloat(a.ownership_percentage) || 100) / 100;
+    const t   = assetTax(a);
+    const quota = own !== 1 ? ` · quota ${parseFloat(a.ownership_percentage)}%` : '';
+    const nota  = t.tax != null
+      ? ` · netto ${t.regime.key === 'TFR SEPARATA' ? `di tassazione separata ${t.regime.rate} %` : `di ${t.regime.rate} %`} (lordo ${fmtEUR(t.value)})`
+      : ` · al lordo: ${t.motivo}`;
+    return { value: t.net, label: `Asset: ${esc(a.title || a.asset_type)}${quota}${nota}` };
+  }
+  return null;
+}
+/* ── I mesi già spesi: una voce che ha un PERIODO si consuma da sé ────────
+   Un capitale che copre una spesa distesa nel tempo — oggi la sola 🎓 università di Ada, sette
+   anni da settembre 2029 — non vale intero da qualunque punto lo si guardi: spostando la
+   ⏳ macchina del tempo dentro quel periodo, i mesi passati sono già stati spesi e a mancare è
+   la sola coda. `coverageResiduo` dice quanta ne resta, e la frazione entra in `coverageBase`.
+
+   ⚠️ Prima dell'inizio vale 1 e non «quasi 1»: dal 2026 l'università è tutta davanti, ed è la
+   ragione per cui a barra ferma questa voce mostra esattamente il numero di prima. A corso
+   finito vale 0 — non `null`: quel fabbisogno non c'è più, e non è un dato che manca.
+
+   ⚠️ Si conta a MESI e non ad anni accademici: la barra si muove di mese, e una voce che resta
+   ferma per undici mesi su dodici si legge come una voce che non risponde.
+
+   ⚠️ Solo su un `una_tantum`. Messa `annuo` dal ✎ l'importo è un flusso, che `sommaFlusso` già
+   moltiplica per gli anni: applicare anche la frazione lo conterebbe due volte in senso opposto.
+
+   ⚠️ La frazione NON è la rivalutazione e non la sostituisce: quel che resta da spendere è pur
+   sempre in euro di allora, quindi le due si moltiplicano — 41 mesi su 84 di un importo che nel
+   frattempo è cresciuto del 2 % all'anno. */
+function mesiFra(daISO, aISO) {
+  const d = new Date(daISO + 'T00:00:00'), a = new Date(aISO + 'T00:00:00');
+  const m = (a.getFullYear() - d.getFullYear()) * 12 + (a.getMonth() - d.getMonth());
+  if (a.getDate() >= d.getDate()) return m;
+  /* ⚠️ Il mese parziale entra per la sua frazione e non si butta via: fermarsi al mese intero
+     perderebbe fino a trenta giorni di mantenimento sulla coda — a tre settimane dalla fine la
+     voce varrebbe già zero. È la stessa regola dell'ultimo anno parziale di `sommaFlusso`. */
+  const giorniMesePrima = new Date(a.getFullYear(), a.getMonth(), 0).getDate();
+  return m - (d.getDate() - a.getDate()) / giorniMesePrima;
+}
+/* I mesi scritti a parole: arrotondati, perché «47,7 mesi» non lo dice nessuno, e con
+   «meno di un mese» sotto la mezza — uno «0 mesi» accanto a un importo che c'è ancora è la sola
+   cosa che quel numero non deve dire. */
+function mesiTxt(m) {
+  const n = Math.round(m);
+  return n >= 1 ? `${n} mes${n === 1 ? 'e' : 'i'}` : 'meno di un mese';
+}
+function coverageResiduo(item) {
+  if (!item.periodo || coveragePeriodicita(item) === 'annuo') return null;
+  const p = item.periodo();
+  if (!p || !p.da || !p.a) return null;
+  const totali = mesiFra(p.da, p.a);
+  if (!(totali > 0)) return null;
+  const restanti = Math.max(0, Math.min(totali, mesiFra(coverageOggi(), p.a)));
+  return { da: p.da, a: p.a, totali, restanti, frazione: restanti / totali };
+}
+
+// L'importo scritto a mano vince sul dato di Finanza — ma si vede che è scritto a mano, e si
+// toglie col ↺: un override silenzioso resterebbe fermo mentre il dato vero cambia sotto.
+/* ⚠️ **Qui passa la rivalutazione, e da nessun'altra parte.** Ogni importo scritto in euro di
+   oggi — a mano o letto da Finanza — si moltiplica per il fattore della ⏳ macchina del tempo;
+   le voci `allaData` no, perché il loro numero è già calcolato alla data giusta (il mutuo).
+   Un varco solo è la ragione per cui il totale, la scopertura, il capitale da assicurare e il
+   badge «al posto di X» dicono tutti la stessa cifra: sono lo stesso `value`. */
+/* ⚠️ **La deduzione passa di qui e nient'altro la applica**, per la stessa ragione della
+   rivalutazione: totale, scopertura e capitale da assicurare devono dire la stessa cifra, e
+   sono lo stesso `value`. Si applica **prima** del fattore della ⏳ macchina del tempo — il
+   conto IRPEF si fa in euro di oggi, contro un reddito di oggi — e vale anche sull'importo
+   scritto a mano: la deducibilità è del versamento, non della fonte da cui il numero viene. */
+/* ⚠️ **E di qui passa anche la frazione dei mesi già spesi**, per la stessa ragione: una voce
+   con un periodo (`coverageResiduo`) vale la sola coda che resta, e il totale, la scopertura e
+   il capitale da assicurare devono dire tutti quella cifra lì. Si moltiplica per il fattore
+   della barra e non lo sostituisce: quel che resta da spendere è pur sempre in euro di allora. */
+function coverageBase(item, sc) {
+  const row     = coverageRow(item);
+  const f       = item.allaData ? 1 : coverageFattore();
+  const res     = coverageResiduo(item);
+  const q       = res ? res.frazione : 1;
+  const manuale = row && row.amount != null ? parseFloat(row.amount) : null;
+  const grezzo  = coverageAuto(item, sc);
+  const auto    = grezzo ? { ...grezzo, value: grezzo.value * f * q } : null;
+  const lordo   = manuale != null ? manuale : (grezzo ? grezzo.value : null);
+  const det     = coverageDetrazione(item, lordo);
+  const netto   = lordo == null ? null : lordo - (det?.risparmio || 0);
+  return { value: netto == null ? null : netto * f * q, scrittoAMano: manuale != null,
+           auto, row, fattore: f, detrazione: det, residuo: res };
+}
+/* ⚠️ «Esclusa» non è «assente» e non è «zero»: la voce c'è, il suo importo si vede, e si è
+   scelto di non contarla in questo piano. Per questo il flag toglie la voce dai totali ma non
+   dallo schermo, e non la conta nemmeno fra le «da compilare» — un importo che non entra nel
+   conto non è un importo che manca. */
+function coverageEsclusa(item) { return coverageRow(item)?.excluded === true; }
+function coverageVociAttive(side) {
+  return COVERAGE_ITEMS.filter(i => i.side === side && !coverageEsclusa(i));
+}
+// La riga del database vince sul registro, e NULL lì significa «vale quello che dice la voce».
+function coveragePeriodicita(item) {
+  return coverageRow(item)?.periodicity || item.periodicita || 'una_tantum';
+}
+/* Il valore di una voce su un orizzonte: un capitale è lo stesso su tutti, un flusso no.
+   `sc.anni` null (data della simulazione mancante) porta a null e non a zero — non sapere
+   quanto dura non è saperlo pari a niente. */
+function coverageValoreA(item, sc) {
+  const base = coverageBase(item, sc);
+  if (base.value == null) return null;
+  if (coveragePeriodicita(item) !== 'annuo') return base.value;
+  return sc?.anni == null ? null : sommaFlusso(base.value, sc.anni);
+}
+function coverageTotaleA(side, sc) {
+  const voci = coverageVociAttive(side).map(i => coverageValoreA(i, sc));
+  return { total: voci.reduce((s, v) => s + (v || 0), 0), mancanti: voci.filter(v => v == null).length,
+           escluse: COVERAGE_ITEMS.filter(i => i.side === side && coverageEsclusa(i)).length };
+}
+/* ⚠️ Le dotazioni valgono lo stesso su tutti gli scenari — sono quello che c'è oggi e non si
+   proiettano in avanti — quindi la riga «Dotazioni» del riepilogo ripete quattro volte lo stesso
+   numero. A cambiare è il solo fabbisogno, e con lui la scopertura: la riga si tiene per
+   colonna perché è lì che si legge quanto manca in ciascun piano. */
+/* ⚠️ Le dotazioni si contano sulla COLONNA UNICA e non sullo scenario: sono quello che c'è
+   oggi, uguale in ogni piano, ed è la ragione per cui il loro riquadro ha una colonna sola.
+   A cambiare da una colonna all'altra sono il fabbisogno — che si conta fino a una data — e
+   l'🤝 accordo con l'azienda, che esiste in un piano e non negli altri.
+   ⚠️ L'accordo entra nella scopertura ma NON nel capitale da assicurare: la scopertura dice
+   quanto manca al netto di quel che si incasserebbe, il capitale copre il fabbisogno per intero
+   perché la polizza paga comunque e un accordo da trattare no. */
+function coverageScopertura(scenario) {
+  const fab = coverageTotaleA('fabbisogno', scenario);
+  const dot = coverageTotaleA('dotazione', coverageColonnaOggi());
+  const acc = coverageAccordo(scenario);
+  const cap = coverageCapitale(scenario);
+  return { fab, dot, accordo: acc, scopertura: fab.total - dot.total - (acc ? acc.value : 0),
+           capitale: cap.total, capitaleMancanti: cap.mancanti };
+}
+
+/* ── 🎯 «Scopertura a zero»: il mese in cui quel piano si regge da sé ──────
+   Il bottone nell'intestazione di una colonna sposta la ⏳ macchina del tempo al mese in cui la
+   **scopertura di quel piano** si annulla: aspettando, i flussi del fabbisogno si accorciano da
+   soli e a un certo punto quel che c'è basta. È la domanda «e allora quando potrei?», che la
+   barra risponde già ma solo a forza di trascinarla.
+
+   ⚠️ **Non c'è sulla 🌿 Uscita naturale**: quella colonna è il METRO e non un piano — risponde a
+   «uscendo cinque anni prima dell'anticipata, senza aver trattato niente, quanto servirebbe?» —
+   e un pulsante che la porta a zero suggerirebbe di aspettare per un piano che nessuno sta
+   facendo.
+
+   ⚠️ **Il mese si cerca, non si calcola in forma chiusa**: fra la scopertura e i mesi ci stanno
+   in mezzo il piano di ammortamento del mutuo, i flussi troncati all'anno parziale e la
+   rivalutazione composta — invertire tutto questo sarebbe una seconda implementazione di
+   `coverageScopertura`, cioè due risposte diverse alla stessa domanda il giorno che una cambia.
+   Si valuta la funzione vera e basta.
+
+   ⚠️ **La ricerca è in due passate, e non è ottimizzazione prematura**: ogni valutazione rifà
+   l'intero conto — portafogli, mutui, asset, accordo — e sui vent'anni del cursore sarebbero
+   240 giri, cioè la pagina ferma per secondi. Si scorre prima **di anno in anno** per trovare i
+   dodici mesi in cui la scopertura si annulla, poi mese per mese dentro quell'anno: una
+   quarantina di valutazioni invece di 240.
+
+   ⚠️ **Vince il PRIMO mese in cui la scopertura è coperta**, non quello in cui è più vicina a
+   zero: la domanda è «da quando basta», e un mese più in là con un avanzo maggiore risponderebbe
+   a un'altra. Se non si annulla mai entro il cursore si va al mese che ci va **più vicino** e la
+   pagina lo dice (`S.covZeroNota`), invece di non fare niente al tocco. */
+function coverageScoperturaA(key, mesi) {
+  const prima = S.covMesi;
+  S.covMesi = mesi;
+  try {
+    const sc = coverageScenarios().find(s => s.key === key);
+    if (!sc || !sc.date) return null;
+    const v = coverageScopertura(sc).scopertura;
+    return Number.isFinite(v) ? v : null;
+  } finally { S.covMesi = prima; }   // la lente torna sempre dov'era, anche se qualcosa solleva
+}
+function coverageMeseZero(key) {
+  const max = coverageMesiMax();
+  let best = null;                               // il mese col |scopertura| più piccolo visto
+  const prova = m => {
+    const v = coverageScoperturaA(key, m);
+    if (v == null) return null;
+    if (!best || Math.abs(v) < Math.abs(best.val)) best = { mesi: m, val: v };
+    return v;
+  };
+  let da = 0, a = Math.min(12, max);
+  for (let m = 0; m <= max; m += 12) {
+    const v = prova(m);
+    if (v != null && v <= 0) { da = Math.max(0, m - 12); a = m; break; }
+    da = m; a = Math.min(max, m + 12);
+  }
+  for (let m = da; m <= a; m++) {
+    const v = prova(m);
+    if (v != null && v <= 0) return { mesi: m, val: v, zero: true };
+  }
+  // Nessun mese la copre: si affina attorno al più vicino, o il «più vicino» sarebbe il più
+  // vicino **fra quelli guardati** — cioè un multiplo di dodici, che è un'altra cosa.
+  if (best) for (let m = Math.max(0, best.mesi - 12); m <= Math.min(max, best.mesi + 12); m++) prova(m);
+  return best ? { ...best, zero: false } : null;
+}
+function vaiAScoperturaZero(key) {
+  const sc = coverageScenarios().find(s => s.key === key);
+  const r  = coverageMeseZero(key);
+  if (!r) { alert('Manca la data di questo piano: compila la simulazione in 🏛️ Simulazione INPS.'); return; }
+  S.covMesi = r.mesi;
+  // ⚠️ La nota si mostra UNA volta e poi si consuma: descrive il tocco appena fatto, e lasciata lì
+  // resterebbe a commentare una barra che nel frattempo si è spostata a mano.
+  S.covZeroNota = { zero: r.zero, testo: r.zero
+    ? `🎯 ${sc.icon} ${sc.label}: da ${coverageMeseTesto(r.mesi)} la scopertura di questo piano è coperta.`
+    : `🎯 ${sc.icon} ${sc.label}: entro il cursore la scopertura non si annulla mai — il mese più `
+      + `vicino è ${coverageMeseTesto(r.mesi)}, dove ne restano scoperti ${fmtEUR(r.val)}.` };
+  renderCoperture();
+}
+
+/* ── 💼 Redditi da lavoro — il riquadro che sta FUORI dai conti ────────────
+   Quanto si continuerebbe a guadagnare lavorando fino a ciascuna delle quattro date: il netto
+   di un anno per gli anni che mancano, con gli anni di scivolo contati all'80 %.
+
+   ⚠️ Non è una dotazione e non entra in nessun totale — né in quello delle dotazioni, né nella
+   scopertura, né nel capitale da assicurare. È un metro accanto agli altri: sommarlo alle
+   dotazioni conterebbe due volte l'accordo con l'azienda, che quello stesso periodo lo copre
+   già dalla sua parte.
+
+   ⚠️ Il netto è il «Reddito netto» calcolato di 💶 Reddito (imponibile − imposta netta) e si
+   legge da `INCOME_CALC`, non riscritto qui: una seconda formula per lo stesso numero sono due
+   redditi diversi il giorno che una delle due cambia. Vale l'anno più recente **che ce l'ha**,
+   come per «Pensione Ada» e per l'accordo: un anno appena aperto azzererebbe la voce in
+   silenzio. ⚠️ Non toglie le addizionali regionale e comunale, come dice la colonna da cui
+   viene. */
+function coverageNettoLavoro() {
+  const byYear = incomeByYear();
+  const anni = Object.keys(byYear).map(Number).filter(y => INCOME_CALC.reddito_netto(byYear[y]) != null);
+  if (!anni.length) return null;
+  const year = Math.max(...anni);
+  return { value: INCOME_CALC.reddito_netto(byYear[year]), year };
+}
+/* ⚠️ Le quattro colonne NON rispondono tutte alla stessa domanda, ed è voluto.
+   Sulle due uscite si conta quello che **manca** rispetto a lavorare fino alla pensione:
+
+   | Colonna | Conto |
+   |---|---|
+   | 🌿 Naturale | 20 % del netto × i 5 anni di scivolo — l'azienda paga l'80 %, il resto non arriva |
+   | 🧭 Concordata | lo stesso, **più** gli anni di aspettativa a reddito intero |
+   | 🚪 Anticipata · 🏛️ Vecchiaia | il netto per gli anni che mancano alla data |
+
+   ⚠️ **Il garden leave non entra**: quello l'azienda lo paga per intero, quindi non è reddito
+   perso. L'aspettativa sì, è non retribuita, e vale il netto pieno — sono due cose diverse
+   proprio come le tiene distinte `uscita()`, e schiacciarle in «tutti gli anni oltre i cinque»
+   conterebbe come persa una retribuzione che invece si prende.
+   ⚠️ Le due uscite **non dipendono dalla data** ma dalle durate: il conto si può fare anche
+   senza la simulazione INPS. Le due colonne della pensione sì, e senza `sc.anni` tornano `null`
+   — non zero — come i flussi del fabbisogno. */
+function coverageRedditoLavoro(sc, netto) {
+  if (!netto) return null;
+  const perso = SCIVOLO_PERSO_PCT / 100;
+  if (sc.key === 'naturale' || sc.key === 'accompagnamento') {
+    const scivolo = sc.scivolo || 0;
+    const pieni   = sc.key === 'accompagnamento' ? uscita().aspettativa : 0;
+    return { value: netto.value * (scivolo * perso + pieni), scivolo, pieni };
+  }
+  if (sc.anni == null) return null;
+  return { value: netto.value * sc.anni, scivolo: 0, pieni: sc.anni };
+}
+
+function renderCoperture() {
+  // Primo ingresso: si disegna con quello che c'è e si ridisegna quando i dati arrivano, come
+  // renderPrevidenza. Previsione INPS e reddito servono alle voci automatiche, quindi si
+  // caricano anche da qui: senza, resterebbero vuote finché non si apre l'altra pagina — cioè
+  // sembrerebbero dati mancanti invece che dati non ancora letti.
+  if (S.coverage === null) {
+    S.coverage = [];
+    loadCoverage().then(() => { if (S.view === 'coperture') renderCoperture(); })
+                  .catch(e => console.error('Coperture:', e));
+  }
+  if (S.pensionForecast === null) {
+    S.pensionForecast = [];
+    loadPensionForecast().then(() => { if (S.view === 'coperture') renderCoperture(); })
+                         .catch(e => console.error('Coperture (previsione INPS):', e));
+  }
+  if (S.uscita === null) {
+    S.uscita = {};
+    loadUscita().then(() => { if (S.view === 'coperture') renderCoperture(); })
+                .catch(e => console.error('Coperture (uscita concordata):', e));
+  }
+  if (S.income === null) {
+    S.income = [];
+    loadIncome().then(() => { if (S.view === 'coperture') renderCoperture(); })
+                .catch(e => console.error('Coperture (reddito):', e));
+  }
+  // Serve alla deduzione fiscale della contribuzione: senza, la spunta accesa direbbe «nessun
+  // anno pieno» finché non si apre 📋 Previdenza — cioè un dato non ancora letto che sembra un
+  // dato mancante.
+  if (S.pensionContrib === null) {
+    S.pensionContrib = [];
+    loadPensionContributions().then(() => { if (S.view === 'coperture') renderCoperture(); })
+                              .catch(e => console.error('Coperture (estratto conto):', e));
+  }
+  const scen = coverageScenarios();
+  setHtml('view-coperture', `
+    <div class="view-header">
+      <div>
+        <h2 class="page-title">Possibili soluzioni</h2>
+        <p class="page-sub">Quello che servirà fino a ciascuna delle quattro date, e quello con cui ci si arriva</p>
+      </div>
+    </div>
+    ${renderCoverageBarra()}
+    ${renderCoverageRiepilogo(scen)}
+    ${renderCoverageSide(COVERAGE_SIDES[0], scen)}
+    ${renderCoverageSide(COVERAGE_SIDES[1], scen)}
+    ${renderCoverageRedditoLavoro(scen)}
+  `);
+  /* ⚠️ Il cursore aggiorna il SOLO mese scritto mentre lo si trascina, e ridisegna la pagina
+     quando lo si lascia (`change`): ridisegnando a ogni `input` l'elemento verrebbe sostituito
+     sotto le dita e il trascinamento si fermerebbe al primo mese. */
+  const range = $('cov-time-range');
+  if (range) {
+    range.addEventListener('input', e => {
+      const lab = document.querySelector('.cov-time-lab');
+      if (lab) lab.textContent = coverageMeseTesto(parseInt(e.target.value, 10) || 0);
+    });
+    range.addEventListener('change', e => { S.covMesi = parseInt(e.target.value, 10) || 0; renderCoperture(); });
+  }
+  $('cov-riv')?.addEventListener('change', async e => {
+    const x = parseFloat(String(e.target.value).replace(',', '.'));
+    S.rivalutazione = { pct: Number.isFinite(x) && x >= 0 ? x : RIVALUTA_DEFAULT };
+    await sbUpsert('cm_settings', { key: RIVALUTA_CHIAVE, value: JSON.stringify(S.rivalutazione) }, 'key');
+    renderCoperture();
+  });
+}
+
+/* ── ⏳ La barra: dove si sceglie il mese ─────────────────────────────────
+   Sta in cima perché decide tutti i numeri che vengono dopo, e a «oggi» è la riga che dice che
+   non sta decidendo niente. Il cursore copre da oggi alla più lontana delle quattro date; le
+   frecce spostano di un mese, che è la precisione che il cursore su un telefono non dà. */
+function renderCoverageBarra() {
+  const m = coverageMesi(), max = coverageMesiMax(), oggi = m === 0;
+  const anni = coverageAnniAvanti();
+  const fattore = coverageFattore();
+  return `
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">⏳ Macchina del tempo</div>
+        <span class="text-muted text-sm">${oggi
+          ? 'Oggi: i numeri di adesso'
+          : `Fra ${anniTxt(Math.round(anni * 10) / 10)} · ogni importo × ${fattore.toFixed(3).replace('.', ',')}`}</span>
+      </div>
+      <div class="cov-time">
+        <button class="btn btn-sm btn-outline" data-action="cov-time" data-mesi="0" ${oggi ? 'disabled' : ''}>⏮ Oggi</button>
+        <button class="btn btn-sm btn-outline" data-action="cov-time" data-delta="-1" ${oggi ? 'disabled' : ''} title="Un mese indietro">‹</button>
+        <span class="cov-time-lab mono">${coverageMeseTesto(m)}</span>
+        <button class="btn btn-sm btn-outline" data-action="cov-time" data-delta="1" ${m >= max ? 'disabled' : ''} title="Un mese avanti">›</button>
+        <input type="range" id="cov-time-range" min="0" max="${max}" step="1" value="${m}"
+               aria-label="Mese di osservazione">
+        <label class="text-muted text-sm" style="white-space:nowrap">Rivalutazione
+          <input type="number" id="cov-riv" class="form-input mono" step="0.1" min="0"
+                 style="width:5.5rem;display:inline-block" value="${rivalutaPct()}"> %
+        </label>
+      </div>
+      <p class="text-muted text-sm" style="margin-top:10px">Le quattro date <strong>non si
+      spostano</strong> — sono la pensione dell'INPS e le durate della trattativa. A spostarsi è
+      da quando si contano gli anni: i flussi si accorciano, il <strong>mutuo</strong> si
+      ricalcola col suo piano di ammortamento a quella data, e ogni altro importo si rivaluta del
+      ${rivalutaPct().toFixed(1).replace('.', ',')} % all'anno. Una colonna la cui data è già
+      passata resta a schermo, sbiadita.</p>
+    </div>`;
+}
+
+/* Il riepilogo: una colonna per data, e sotto le righe che portano dal fabbisogno al capitale
+   da assicurare. È la risposta della pagina, quindi sta in cima. */
+function renderCoverageRiepilogo(scen) {
+  const conti = scen.map(coverageScopertura);
+  const senzaData = scen.filter(s => !s.date);
+  // Le celle si scrivono per colonna e non per valore, così ciascuna si porta dietro la classe
+  // del suo scenario: la colonna di riferimento è azzurra su tutte le righe, non solo in testa.
+  // Una colonna già passata si sbiadisce su tutte le righe, non solo in testa: la classe viaggia
+  // con lo scenario, come il fondo azzurro della colonna di riferimento.
+  const colCls = s => `${s.cls || ''}${s.passato ? ' cov-past' : ''}`;
+  const celle = (valori, cls = '') => scen.map((s, k) =>
+    `<td class="mono text-right ${cls} ${colCls(s)}">${fmtEUR(valori[k])}</td>`).join('');
+  const etichetta = (t, cls = 'fw-600') => `<td class="${cls}" style="white-space:normal;max-width:14ch">${t}</td>`;
+  // La riga dell'accordo: l'etichetta della fonte è la stessa per tutte le colonne (il reddito da
+  // cui viene), gli anni no — quelli si scrivono nella cella, che è dove cambiano.
+  const accFonte = conti.map(c => c.accordo).find(Boolean);
+  // Si legge e si azzera: commenta il tocco appena fatto, non la barra di adesso.
+  const nota = S.covZeroNota; S.covZeroNota = null;
+  return `
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">📅 Quanto manca, e per quando</div>
+        <span class="text-muted text-sm">${coverageMesi()
+          ? `Tutto al ${coverageMeseTesto(coverageMesi())}` : 'Le dotazioni sono quelle di oggi'}</span>
+      </div>
+      ${nota ? `<p class="cov-zero-nota${nota.zero ? '' : ' cov-zero-nota-no'} mb-12">${nota.testo}</p>` : ''}
+      ${senzaData.length ? `<p class="text-muted text-sm mb-12">⚠️ ${senzaData.map(s => s.label).join(' e ')}: manca la data. Compila la simulazione in 🏛️ Simulazione INPS — un fabbisogno contato su un orizzonte inventato non direbbe niente.</p>` : ''}
+      <div class="table-wrap"><table class="table">
+        <thead><tr>
+          <th></th>
+          ${scen.map((s, k) => `<th class="text-right ${colCls(s)}">${s.icon} ${s.anno}<br><span class="text-muted">${s.breve}</span>
+            ${s.passato ? '<div class="cov-desc text-sm">già passata</div>' : ''}
+            ${renderUscitaNota(s)}${renderScenarioNota(s)}${renderZeroBtn(s, conti[k].scopertura)}</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          <tr>
+            ${etichetta('Data')}
+            ${scen.map(s => `<td class="mono text-right ${colCls(s)}">${s.date ? fmtDate(s.date) : '—'}</td>`).join('')}
+          </tr>
+          <tr>
+            ${etichetta('Anni che mancano')}
+            ${scen.map(s => `<td class="mono text-right ${colCls(s)}">${s.anni == null ? '—' : s.anni.toFixed(1).replace('.', ',')}</td>`).join('')}
+          </tr>
+          <tr>
+            ${etichetta('Fabbisogno')}
+            ${celle(conti.map(c => c.fab.total))}
+          </tr>
+          <tr>
+            ${etichetta('Dotazioni')}
+            ${celle(conti.map(c => c.dot.total))}
+          </tr>
+          <tr>
+            <td style="white-space:normal;max-width:24ch">
+              <div class="hstack gap-4">
+                <button class="btn-icon" data-action="edit-accordo" title="Anni pagati dall'azienda, uno per colonna">✎</button>
+                <span class="fw-600">🤝 Accordo con azienda</span>
+              </div>
+              <div class="text-muted text-sm">${accFonte ? accFonte.label
+                : 'Manca il reddito: compila UniCredit lordo in 💶 Reddito → Redditi.'}</div>
+            </td>
+            ${scen.map((s, k) => { const a = conti[k].accordo; return `<td class="mono text-right ${colCls(s)}">${
+              fmtEUR(a ? a.value : null)}<div class="text-muted text-sm">${
+              a ? (a.anni > 0 ? anniTxt(a.anni) : 'niente dall\'azienda') : '—'}</div></td>`; }).join('')}
+          </tr>
+          <tr>
+            ${etichetta('Scopertura', 'fw-700')}
+            ${scen.map((s, k) => `<td class="mono text-right ${conti[k].scopertura > 0 ? 'neg' : 'pos'} fw-700 ${colCls(s)}">${fmtEUR(conti[k].scopertura)}</td>`).join('')}
+          </tr>
+          <tr>
+            <td style="white-space:normal;max-width:24ch">
+              <div class="hstack gap-4">
+                <button class="btn-icon" data-action="coverage-prompt" data-key="assicurazione" title="Prompt per l'analisi con l'IA">💬</button>
+                <span class="fw-600">${COVERAGE_ASSICURAZIONE.icon} ${COVERAGE_ASSICURAZIONE.label}</span>
+              </div>
+              <div class="text-muted text-sm">Copre le voci del fabbisogno qui sopra, premio escluso; le dotazioni non si sottraggono.</div>
+            </td>
+            ${celle(conti.map(c => c.capitale), 'fw-700')}
+          </tr>
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+/* Il sottotitolo di una colonna: quello che l'utente scrive per ricordarsi cos'è quel piano.
+   ⚠️ Vuoto **non sparisce**: resta un «+ descrizione» sbiadito, o il ✎ sarebbe un pulsante senza
+   niente accanto e non si capirebbe cosa apre. È la stessa scelta delle voci senza importo, che
+   si contano accanto al totale invece di sparirci dentro. */
+function scenarioNota(key) {
+  const v = (S.scenariNote || {})[key];
+  return (typeof v === 'string' && v.trim()) ? v.trim() : '';
+}
+/* Il 🎯 che porta la ⏳ macchina del tempo dove la scopertura di questa colonna si annulla.
+   ⚠️ È **più grande** dei due ✎ che gli stanno sopra, e non è vezzo: quelli cambiano un
+   parametro del piano, questo risponde alla domanda per cui la pagina esiste — «e allora
+   quando?». Un'icona della stessa taglia lo farebbe sembrare un terzo ✎.
+   ⚠️ **Non c'è sulla 🌿 Uscita naturale** (il metro, non un piano) né su una colonna senza data:
+   là non c'è nessun orizzonte su cui cercare, e un pulsante che risponde «non si può» solo dopo
+   essere stato premuto è un pulsante che non va messo.
+   ⚠️ **È SPENTO dove la scopertura è già coperta** (≤ 0): la domanda «e allora quando?» ha già
+   risposta «adesso», e premendolo la barra resterebbe dov'è con una nota che annuncia di non
+   aver spostato niente. Spento e non tolto, per la ragione scritta accanto al suo CSS.
+   ⚠️ **Segue la cella, non un secondo conto**: guarda la stessa `scopertura` che la riga del
+   riepilogo scrive due righe sotto, quindi si spegne esattamente quando quella cella diventa
+   verde — anche a barra mossa, che è quel che si sta guardando. Un criterio suo (contare le
+   voci ancora da compilare, per esempio) accenderebbe e spegnerebbe il pulsante per una ragione
+   che in quella colonna non si vede. */
+function renderZeroBtn(sc, scop) {
+  if (sc.key === 'naturale' || !sc.date) return '';
+  const coperta = scop != null && scop <= 0;
+  return `<div class="cov-desc text-sm">
+      <button class="cov-zero" data-action="cov-zero" data-key="${sc.key}"${coperta ? ' disabled' : ''}
+              title="${coperta
+                ? 'Questo piano è già coperto: non c\'è nessun mese da cercare.'
+                : 'Porta la ⏳ macchina del tempo al mese in cui la scopertura di questo piano si annulla'}">🎯 Scopertura a zero</button>
+    </div>`;
+}
+function renderScenarioNota(sc) {
+  const testo = scenarioNota(sc.key);
+  return `<div class="cov-desc text-sm">
+      <button class="btn-icon" data-action="edit-scenario-nota" data-key="${sc.key}"
+              title="Scrivi cos'è questo piano">✎</button>
+      <span class="${testo ? '' : 'cov-desc-vuota'}">${testo ? esc(testo) : '+ descrizione'}</span>
+    </div>`;
+}
+function openScenarioNotaModal(key) {
+  const sc = coverageScenarios().find(s => s.key === key);
+  if (!sc) return;
+  openModal(`${sc.icon} ${sc.label}`, `
+    <form id="modal-form">
+      <div class="form-group">
+        <label class="form-label">Descrizione</label>
+        <textarea name="nota" class="form-input" rows="3"
+                  placeholder="Cos'è questo piano, in una riga">${esc(scenarioNota(key))}</textarea>
+        <p class="text-muted text-sm" style="margin-top:6px">Compare sotto il nome della colonna,
+        nel riepilogo qui sopra. Svuotandola torna il «+ descrizione».</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-action="close-modal">Annulla</button>
+        <button type="submit" class="btn btn-primary">Salva</button>
+      </div>
+    </form>
+  `, async data => {
+    // Una descrizione svuotata TOGLIE la sua chiave invece di salvare la stringa vuota: è la
+    // stessa scelta della casella vuota di 💶 Reddito — «non l'ho scritta» non è «è vuota».
+    const note = { ...(S.scenariNote || {}) };
+    const testo = (data.nota || '').trim();
+    if (testo) note[key] = testo; else delete note[key];
+    await sbUpsert('cm_settings', { key: SCENARI_NOTE_CHIAVE, value: JSON.stringify(note) }, 'key');
+    await loadUscita();
+    closeModal();
+    render();
+  });
+}
+
+/* ⚠️ 🧭 Uscita concordata è l'unica delle quattro date che si decide, non si subisce: due le dà
+   l'INPS, la 🌿 naturale è un riferimento fisso, questa è un'ipotesi di trattativa. Perciò la sua
+   colonna porta, **sotto il titolo**, il ✎ che apre le tre durate.
+   ⚠️ Sta in quella cella e non sopra la tabella: è una proprietà di quella colonna, e in cima
+   parlava di una colonna che il lettore doveva ancora trovare.
+   ⚠️ L'etichetta è «setta parametri» e non l'addizione per esteso: nell'intestazione di una
+   colonna stretta gli addendi scritti a lungo andavano a capo tre volte e spingevano giù i nomi
+   delle altre colonne. Gli addendi restano dentro la finestra, che è il posto dove si cambiano. */
+function renderUscitaNota(sc) {
+  if (sc.key !== 'accompagnamento') return '';
+  return `<div class="cov-desc text-sm">
+      <button class="btn-icon" data-action="edit-uscita" title="Cambia le durate dell'uscita">✎</button>
+      <span>setta parametri</span>
+    </div>`;
+}
+
+function openUscitaModal() {
+  const u = uscita();
+  openModal('🧭 Uscita concordata', `
+    <form id="modal-form">
+      <p class="text-muted text-sm mb-12">Le tre durate si sommano: si esce dall'azienda tanti anni
+      prima della pensione anticipata quanti ne mettono insieme. Cambiandole si spostano la data
+      della prima colonna e tutti i fabbisogni contati fino a lì.</p>
+      ${USCITA_VOCI.map(o => `
+      <div class="form-group">
+        <label class="form-label">${o.label} (anni)</label>
+        <input name="${o.key}" type="number" step="0.5" min="0" class="form-input mono" value="${u[o.key]}" />
+        <p class="text-muted text-sm" style="margin-top:6px">${o.hint}</p>
+      </div>`).join('')}
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-action="close-modal">Annulla</button>
+        <button type="submit" class="btn btn-primary">Salva</button>
+      </div>
+    </form>
+  `, async data => {
+    // Una casella vuota o illeggibile torna al valore di partenza e non a zero: «non l'ho
+    // scritto» non è «non ci sono anni di aspettativa», ed è la stessa scelta di amount NULL.
+    const v = {};
+    for (const o of USCITA_VOCI) {
+      const x = parseFloat(data[o.key]);
+      v[o.key] = Number.isFinite(x) && x >= 0 ? x : USCITA_DEFAULT[o.key];
+    }
+    await salvaUscita(v);
+    closeModal();
+    render();
+  });
+}
+
+/* ⚠️ Gli anni si scrivono per COLONNA e non si ricavano dalle durate di `uscita()`: legarli alla
+   loro somma scriverebbe lo stesso importo in tutte le colonne, che è l'opposto di quel che la
+   riga mostra. E non stanno in `fnz_coverage_items` perché lì c'è una riga per voce, non una per
+   voce e scenario: vivono in `cm_settings` accanto alle durate dell'uscita. */
+function openAccordoModal() {
+  const anni = accordoAnni();
+  const scen = coverageScenarios();
+  openModal('🤝 Accordo con azienda', `
+    <form id="modal-form">
+      <p class="text-muted text-sm mb-12">Quello che l'azienda metterebbe per l'uscita: la
+      retribuzione di un anno (💶 Reddito → UniCredit lordo, al netto della tassazione separata
+      stimata al ${TAX_TFR_SEPARATA} %) per gli anni che si riesce a farsi riconoscere. Gli anni si
+      scrivono uno per colonna: <strong>zero</strong> significa che in quel piano l'accordo non
+      c'è, ed è la risposta giusta dove non si è trattato niente.</p>
+      <div class="cov-vals">
+        ${scen.map(sc => `
+        <div class="cov-val">
+          <div class="cov-val-label">${sc.icon} ${sc.anno} · ${sc.breve}</div>
+          <input name="anni_${sc.key}" type="number" step="0.5" min="0" class="form-input mono" value="${anni[sc.key]}" />
+        </div>`).join('')}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-action="close-modal">Annulla</button>
+        <button type="submit" class="btn btn-primary">Salva</button>
+      </div>
+    </form>
+  `, async data => {
+    // Casella vuota o illeggibile torna al valore di partenza e non a zero, come nel form
+    // dell'uscita: «non l'ho scritto» non è «l'azienda non mette niente».
+    const v = {};
+    for (const k of Object.keys(ACCORDO_DEFAULT)) {
+      const x = parseFloat(data[`anni_${k}`]);
+      v[k] = Number.isFinite(x) && x >= 0 ? x : ACCORDO_DEFAULT[k];
+    }
+    await salvaAccordoAnni(v);
+    closeModal();
+    render();
+  });
+}
+
+async function salvaUscita(v) {
+  await sbUpsert('cm_settings', { key: USCITA_CHIAVE, value: JSON.stringify(v) }, 'key');
+  await loadUscita();
+}
+async function salvaAccordoAnni(v) {
+  await sbUpsert('cm_settings', { key: ACCORDO_CHIAVE, value: JSON.stringify(v) }, 'key');
+  await loadUscita();
+}
+/* La colonna unica delle dotazioni: non è uno scenario, è un ISTANTE — quello a cui la pagina
+   sta guardando. Per questo si etichetta «Valore oggi», o col mese della ⏳ macchina del tempo
+   quando la barra è mossa: è a quella data che quel numero è scritto.
+   ⚠️ `anni` resta null perché una dotazione è un capitale e non un flusso. Se una riga portasse
+   `periodicity` annua da un salvataggio vecchio il valore verrebbe null e non zero — la stessa
+   scelta di un flusso senza orizzonte: non sapere quanto dura non è saperlo pari a niente. */
+function coverageColonnaOggi() {
+  const m = coverageMesi();
+  return { key: 'oggi', icon: '', anno: '', anni: null, date: coverageOggi(),
+           breve: m ? `Valore a ${coverageMeseTesto(m)}` : 'Valore oggi' };
+}
+
+/* ⚠️ Il fabbisogno ha una colonna per data, le dotazioni UNA SOLA: quello che servirà dipende da
+   quando si smette di lavorare, quello con cui ci si arriva no — TFR, case e portafogli sono
+   quello che c'è oggi e non si proiettano in avanti. Fino alla v1.17.0 le colonne erano quattro
+   anche qui, e per ogni voce ripetevano quattro volte lo stesso numero: l'unica che cambiasse
+   davvero era 🤝 «Accordo con azienda», che è passata nel riepilogo — dove le quattro colonne
+   ci sono già — invece di tenerne in piedi altre quattro qui per lei sola. */
+function renderCoverageSide(side, scen) {
+  const voci = COVERAGE_ITEMS.filter(i => i.side === side.key);
+  const colonne = side.key === 'dotazione' ? [coverageColonnaOggi()] : scen;
+  const tot = colonne.map(c => coverageTotaleA(side.key, c));
+  return `
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">${side.icon} ${side.title}</div>
+        <span class="text-muted text-sm">${side.sub}</span>
+      </div>
+      ${voci.map(i => renderCoverageRow(i, colonne)).join('')}
+      <div class="cov-item cov-tot">
+        <div class="fw-700">Totale ${side.title.toLowerCase()}${tot[0].mancanti
+          ? ` <span class="text-muted text-sm fw-600">· ${tot[0].mancanti} da compilare</span>` : ''}${tot[0].escluse
+          ? ` <span class="text-muted text-sm fw-600">· ${tot[0].escluse} fuori dal calcolo</span>` : ''}</div>
+        ${renderCoverageVals(colonne, tot.map(t => t.total), 'fw-700')}
+      </div>
+    </div>`;
+}
+
+/* Il riquadro dei redditi da lavoro: una riga sola, le stesse quattro colonne degli altri due,
+   e sotto ogni importo gli anni da cui viene — un numero che non si può rifare a mente è un
+   numero di cui non ci si fida. */
+/* La riga piccola sotto l'importo: dice da quali anni viene, perché un numero che non si può
+   rifare a mente è un numero di cui non ci si fida. */
+function notaRedditoLavoro(sc, c, num) {
+  if (sc.key === 'naturale' || sc.key === 'accompagnamento') {
+    const parti = [`${num(c.scivolo)} anni di scivolo al ${SCIVOLO_PERSO_PCT} %`];
+    if (c.pieni > 0) parti.push(`${num(c.pieni)} di aspettativa al 100 %`);
+    return parti.join(' + ');
+  }
+  return `${num(c.pieni)} anni al 100 %`;
+}
+function renderCoverageRedditoLavoro(scen) {
+  // ⚠️ Anche qui il netto si rivaluta alla data della barra, come ogni altro importo in euro di
+  // oggi: è la stessa retribuzione, letta da più avanti. La sola voce che non si rivaluta è il
+  // mutuo, che si ricalcola.
+  const grezzo = coverageNettoLavoro();
+  const netto  = grezzo ? { ...grezzo, value: rivaluta(grezzo.value) } : null;
+  const conti  = scen.map(s => coverageRedditoLavoro(s, netto));
+  const num    = n => n.toFixed(1).replace('.', ',');
+  return `
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title">💼 Redditi da lavoro perso</div>
+        <span class="text-muted text-sm">Fuori dai totali: è un riferimento</span>
+      </div>
+      <div class="cov-item">
+        <div class="text-muted text-sm">Sulle due uscite è quello che <strong>non</strong> si
+        prende più: durante lo scivolo l'azienda paga l'${100 - SCIVOLO_PERSO_PCT} %, quindi ne
+        manca il ${SCIVOLO_PERSO_PCT} %, e gli anni di aspettativa non retribuita valgono il netto
+        intero. Sulle due colonne della pensione è invece il netto per gli anni che mancano alla
+        data. Il garden leave resta fuori: quello l'azienda lo paga.</div>
+        ${netto
+          ? `<div class="text-muted text-sm">Reddito ${netto.year} · reddito netto ${fmtEUR(netto.value)} all'anno (imponibile − imposta netta, addizionali escluse)${
+              coverageMesi() ? ` · ⏳ rivalutato a ${coverageMeseTesto(coverageMesi())}` : ''}</div>`
+          : `<div class="text-muted text-sm">Manca il reddito netto: compila imponibile e imposta netta in 💶 Reddito → 🧾 Liquidazione dichiarazione.</div>`}
+        ${renderCoverageVals(scen, conti.map(c => c && c.value), 'fw-700',
+          scen.map((s, k) => conti[k] ? notaRedditoLavoro(s, conti[k], num) : ''))}
+      </div>
+    </div>`;
+}
+
+// Le celle degli importi: una per scenario, ciascuna con la sua etichetta. Vanno a capo da sé
+// (`auto-fit` in `rem`, quindi la soglia cresce col testo) invece di scorrere di lato: un
+// numero che sta oltre il bordo è un numero che non si legge.
+function renderCoverageVals(colonne, valori, cls = 'fw-600', note = null) {
+  return `<div class="cov-vals">${colonne.map((c, k) => `
+    <div class="cov-val ${c.cls || ''}${c.passato ? ' cov-past' : ''}">
+      <div class="cov-val-label">${c.icon ? c.icon + ' ' : ''}${c.anno ? c.anno + ' · ' : ''}${c.breve}</div>
+      <div class="mono ${cls}">${fmtEUR(valori[k])}</div>
+      ${note && note[k] ? `<div class="cov-val-note">${note[k]}</div>` : ''}
+    </div>`).join('')}</div>`;
+}
+
+/* La riga che dice cosa ha fatto la ⏳ macchina del tempo a questa voce. ⚠️ Compare **solo
+   quando la barra è mossa**: a «oggi» il fattore è 1 e una riga «rivalutato del 2 % per 0 anni»
+   su ogni voce sarebbe rumore che dice che non è successo niente. Le due frasi sono diverse
+   perché le due cose sono diverse: il mutuo si **ricalcola**, tutto il resto si **rivaluta**. */
+/* ⚠️ La riga scrive quanti mesi sono già passati, e non si limita a mostrare un numero più
+   basso: un fabbisogno che cala senza che niente spieghi perché è indistinguibile da un conto
+   sbagliato. Compare **solo quando la frazione morde** — a barra ferma nel 2026 l'università è
+   tutta davanti, e un «84 mesi su 84» su ogni riga smetterebbe di distinguere qualcosa. */
+function notaResiduo(base) {
+  const r = base.residuo;
+  // ⚠️ Sotto il mezzo mese consumato la nota non si scrive: arrotondata direbbe «84 mesi su 84
+  // (100 %)», cioè un avviso che annuncia di non aver tolto niente.
+  if (!r || r.totali - r.restanti < 0.5) return '';
+  const pct = (r.frazione * 100).toFixed(0);
+  // I mesi si scrivono arrotondati (`mesiTxt`) ma il conto resta quello esatto: è la percentuale
+  // accanto a dire di quanto la voce si è accorciata davvero.
+  return r.restanti
+    ? `<div class="text-muted text-sm">⏳ già cominciata: restano ${mesiTxt(r.restanti)} su ${r.totali} (${pct} % dell'importo)</div>`
+    : `<div class="text-muted text-sm">⏳ periodo concluso: non resta niente da coprire</div>`;
+}
+function notaTempo(item, base) {
+  if (!coverageMesi()) return '';
+  const quando = coverageMeseTesto(coverageMesi());
+  if (item.allaData) return `<div class="text-muted text-sm">⏳ ricalcolato al ${quando}, col piano di ammortamento</div>`;
+  return `<div class="text-muted text-sm">⏳ rivalutato del ${rivalutaPct().toFixed(1).replace('.', ',')} % all'anno fino a ${quando} (× ${base.fattore.toFixed(3).replace('.', ',')})</div>`;
+}
+
+/* ⚠️ ✎ e gli altri comandi stanno in TESTA alla scheda e non in coda: su un telefono quel che
+   sta a destra finisce oltre il bordo, e per raggiungerlo bisognerebbe già sapere che c'è. */
+/* ⚠️ L'etichetta della fonte si scrive una volta sola, e la colonna da cui si legge è 🧭 Uscita
+   concordata e non la prima: il dato è lo stesso in tutte le colonne, e quella è il piano di cui
+   si sta parlando — la 🌿 Uscita naturale è un metro, non un piano. */
+function scenarioEtichetta(scen) {
+  return scen.find(s => s.key === 'accompagnamento') || scen[0];
+}
+function renderCoverageRow(item, colonne) {
+  const base   = coverageBase(item, scenarioEtichetta(colonne));
+  const annuo  = coveragePeriodicita(item) === 'annuo';
+  const note   = coverageRow(item)?.note;
+  const hint   = item.hint ? item.hint() : '';
+  // ⚠️ La fonte si scrive solo quando dice qualcosa. Su una voce manuale «scritto a mano» è
+  // l'unica cosa che l'importo può essere, e ripeterlo su ogni riga smette di distinguere
+  // alcunché: il badge serve dove c'è un dato di Finanza che l'importo sta coprendo.
+  const fonte  = base.scrittoAMano
+    ? (base.auto ? `<span class="badge" style="background:#fef3c7;color:#92400e">scritto a mano</span> <span class="text-muted text-sm">al posto di ${fmtEUR(base.auto.value)}</span>` : '')
+    : (base.auto ? `<span class="text-muted text-sm">${base.auto.label}</span>`
+                 : (item.fonte === 'manuale' ? '' : `<span class="text-muted text-sm">${item.fonte === 'asset' ? 'Nessun asset collegato' : 'Dato non disponibile in Finanza'}</span>`));
+  const esclusa = coverageEsclusa(item);
+  /* ⚠️ Un numero che non si può rifare a mente è un numero di cui non ci si fida: la riga scrive
+     il reddito da cui viene, l'IRPEF risparmiata e la cifra che entra nel conto. E quando la
+     deduzione è stata chiesta ma non si può calcolare **lo dice**, invece di lasciare la voce al
+     lordo in silenzio — un fabbisogno più alto del previsto senza niente che spieghi perché. */
+  const det  = base.detrazione;
+  const detHtml = !det ? ''
+    : det.risparmio != null
+      ? `<div class="text-sm"><span class="badge" style="background:#dcfce7;color:#166534">deduzione applicata</span> <span class="text-muted">${det.label}</span></div>`
+      : `<div class="text-muted text-sm">⚠️ Deduzione chiesta ma non calcolabile: ${det.motivo}. La voce resta al lordo.</div>`;
+  return `
+    <div class="cov-item${esclusa ? ' cov-off' : ''}">
+      <div class="hstack gap-4" style="flex-wrap:wrap">
+        <button class="btn-icon" data-action="edit-coverage" data-side="${item.side}" data-key="${item.key}" title="Compila / modifica">✎</button>
+        <button class="btn-icon" data-action="coverage-toggle" data-side="${item.side}" data-key="${item.key}"
+                title="${esclusa ? 'Fuori dal calcolo — rimettila nel conto' : 'Nel calcolo — toglila dal conto'}">${esclusa ? '🚫' : '☑️'}</button>
+        ${item.prompt ? `<button class="btn-icon" data-action="coverage-prompt" data-key="${item.prompt}" title="Prompt per l'analisi con l'IA">💬</button>` : ''}
+        ${base.scrittoAMano && base.auto ? `<button class="btn-icon" data-action="coverage-reset" data-side="${item.side}" data-key="${item.key}" title="Torna al dato di Finanza">↺</button>` : ''}
+        <span class="fw-600">${item.icon} ${item.label}</span>
+        ${esclusa ? '<span class="badge" style="background:#fee2e2;color:#991b1b">fuori dal calcolo</span>' : ''}
+      </div>
+      ${annuo ? `<div class="text-muted text-sm">${fmtEUR(base.value)} all'anno, in euro di ${
+        coverageMesi() ? coverageMeseTesto(coverageMesi()) : 'oggi'}</div>` : ''}
+      ${hint ? `<div class="text-muted text-sm">${hint}</div>` : ''}
+      ${notaResiduo(base)}
+      ${notaTempo(item, base)}
+      ${fonte ? `<div>${fonte}</div>` : ''}
+      ${detHtml}
+      ${note ? `<div class="text-muted text-sm">📝 ${esc(note)}</div>` : ''}
+      ${renderCoverageVals(colonne, colonne.map(c => coverageValoreA(item, c)))}
+    </div>`;
+}
+
+function openCoverageModal(side, key) {
+  const item = COVERAGE_ITEMS.find(i => i.side === side && i.key === key);
+  if (!item) return;
+  const row   = coverageRow(item);
+  const scen  = coverageScenarios();
+  /* ⚠️ Qui si legge `coverageAuto` e NON `coverageBase`: il form scrive nel database, e il
+     database parla in **euro di oggi**. `coverageBase` restituirebbe il valore già rivalutato
+     dalla ⏳ macchina del tempo, e il «Finanza dice X» inviterebbe a ricopiare a mano un importo
+     proiettato — che poi si rivaluterebbe una seconda volta. La casella dell'importo, per la
+     stessa ragione, mostra `row.amount` grezzo. */
+  const auto  = coverageAuto(item, scenarioEtichetta(scen));
+  const per   = coveragePeriodicita(item);
+  const assetOptions = S.otherAssets
+    .filter(a => a.asset_type !== 'danaro_rosa')
+    .map(a => `<option value="${a.id}" ${row?.linked_other_asset_id === a.id ? 'selected' : ''}>${esc(a.title || a.asset_type)} · ${fmtEUR(parseFloat(a.value))}</option>`)
+    .join('');
+  openModal(`${item.icon} ${item.label}`, `
+    <form id="modal-form">
+      ${item.fonte === 'asset' ? `
+      <div class="form-group">
+        <label class="form-label">Asset di Finanza da cui leggere il valore</label>
+        <select name="linked_other_asset_id" class="form-input form-select">
+          <option value="">— nessuno, scrivo l'importo a mano</option>
+          ${assetOptions}
+        </select>
+      </div>` : ''}
+      ${item.fonte === 'manuale' && item.side === 'fabbisogno' ? `
+      <div class="form-group">
+        <label class="form-label">Come si conta</label>
+        <select name="periodicity" class="form-input form-select">
+          <option value="una_tantum" ${per === 'una_tantum' ? 'selected' : ''}>Una volta sola — un capitale, uguale su tutte le date</option>
+          <option value="annuo"      ${per === 'annuo'      ? 'selected' : ''}>Ogni anno — sommato fino alla data di ciascuno scenario</option>
+        </select>
+      </div>` : ''}
+      <div class="form-group">
+        <label class="form-label">Importo${per === 'annuo' ? ' all\'anno' : ''} (€)</label>
+        <input name="amount" type="number" step="any" class="form-input mono"
+               placeholder="${item.fonte === 'manuale' ? 'vuoto = dato assente' : 'vuoto = vale il dato di Finanza'}"
+               value="${row?.amount ?? ''}" />
+        ${auto ? `<p class="text-muted text-sm" style="margin-top:6px">Oggi Finanza dice <strong>${fmtEUR(auto.value)}</strong> (${auto.label}). Scrivendo un importo qui, vince il tuo.</p>` : ''}
+        ${(() => {
+          /* ⚠️ Qui si scrive il TOTALE del periodo, non quel che resta: la parte già spesa la
+             toglie la pagina alla data della barra (`coverageResiduo`). Scrivendo a mano il
+             residuo lo si conterebbe due volte, e l'importo in archivio smetterebbe di voler
+             dire quello che vuol dire. */
+          const r = coverageResiduo(item);
+          if (!r) return '';
+          const m = MESI_IT[parseInt(r.da.slice(5, 7), 10) - 1];
+          const coda = !(r.restanti < r.totali) ? ''
+            : r.restanti ? `: adesso ne conta ${Math.max(1, Math.round(r.restanti))} su ${r.totali}`
+                         : ': alla data della barra il periodo è concluso, quindi non ne conta nessuno';
+          return `<p class="text-muted text-sm" style="margin-top:6px">Qui va il <strong>totale del periodo</strong> — ${r.totali} mesi, da ${m} ${r.da.slice(0, 4)} a ${m} ${r.a.slice(0, 4)} — in euro di oggi. La parte già passata la toglie la pagina da sé alla data della ⏳ barra${coda}.</p>`;
+        })()}
+      </div>
+      ${item.detraibile ? `
+      <div class="form-group">
+        <label class="form-label">Deducibilità</label>
+        <label class="text-sm" style="display:block;margin-top:10px">
+          <input type="checkbox" name="applica_detrazione" ${row?.applica_detrazione ? 'checked' : ''} />
+          Applica la deduzione fiscale
+        </label>
+        <p class="text-muted text-sm" style="margin-top:6px">${(() => {
+          const red = redditoEstrattoConto();
+          if (!red) return 'La contribuzione volontaria è deducibile dal reddito (art. 10 TUIR), ma in 📋 Estratto conto contributivo non c\'è ancora un anno pieno da cui leggerlo: senza reddito il risparmio non si può calcolare.';
+          return `La contribuzione volontaria è deducibile dal reddito (art. 10 TUIR): la voce si conterà al netto dell'IRPEF risparmiata, calcolata sul reddito ${red.anno} di ${fmtEUR(red.lordo)} letto da 📋 Estratto conto contributivo. Scaglioni ${IRPEF_SCAGLIONI.map(x => `${x.pct} %`).join(' · ')} — non toglie addizionali né detrazioni da lavoro dipendente.`;
+        })()}</p>
+      </div>` : ''}
+      <div class="form-group">
+        <label class="form-label">Nota</label>
+        <textarea name="note" class="form-input" rows="2" placeholder="Opzionale">${esc(row?.note || '')}</textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-action="close-modal">Annulla</button>
+        <button type="submit" class="btn btn-primary">Salva</button>
+      </div>
+    </form>
+  `, async data => {
+    const campi = {
+      amount: data.amount === '' ? null : parseFloat(data.amount),
+      note: (data.note || '').trim() || null,
+    };
+    if (item.fonte === 'asset')   campi.linked_other_asset_id = data.linked_other_asset_id || null;
+    if ('periodicity' in data) campi.periodicity = data.periodicity;
+    // ⚠️ Una casella non spuntata non compare affatto in FormData: la si legge dal fatto che il
+    // form la mostrava (`item.detraibile`) e non dalla sua presenza nei dati, o spegnerla non
+    // salverebbe mai il `false`.
+    if (item.detraibile) campi.applica_detrazione = data.applica_detrazione === 'on';
+    await saveCoverage(item, campi);
+    closeModal();
+    render();
+  });
+}
+
+async function saveCoverage(item, fields) {
+  const row = coverageRow(item);
+  // Quello che il chiamante non nomina resta com'era: il ↺ tocca l'importo e non deve portarsi
+  // via l'asset collegato, la periodicità o la nota.
+  const tieni = (k, def = null) => (k in fields ? fields[k] : (row?.[k] ?? def));
+  await sbUpsert('fnz_coverage_items', {
+    user_id: S.session.user.id,
+    side: item.side,
+    item_key: item.key,
+    amount: tieni('amount'),
+    linked_other_asset_id: tieni('linked_other_asset_id'),
+    periodicity: tieni('periodicity'),
+    note: tieni('note'),
+    // Senza questa riga il ✎ rimetterebbe nel conto una voce che si era tolta: l'upsert
+    // riscrive la riga intera, e quello che non si nomina tornerebbe al DEFAULT.
+    excluded: tieni('excluded', false),
+    // Stessa ragione di `excluded`: l'upsert riscrive la riga intera, e quello che non si nomina
+    // torna al DEFAULT — il ☑️/🚫 toglierebbe da sé una deduzione appena chiesta.
+    applica_detrazione: tieni('applica_detrazione', false),
+    updated_at: new Date().toISOString(),
+  }, 'user_id,side,item_key');
+  await loadCoverage();
+}
+
+/* Un interruttore e non una conferma: si spegne e si riaccende con lo stesso tocco, la voce
+   resta a schermo e il totale accanto dice subito cos'è cambiato. */
+async function toggleCoverageEsclusa(side, key) {
+  const item = COVERAGE_ITEMS.find(i => i.side === side && i.key === key);
+  if (!item) return;
+  await saveCoverage(item, { excluded: !coverageEsclusa(item) });
+  render();
+}
+
+async function resetCoverageAmount(side, key) {
+  const item = COVERAGE_ITEMS.find(i => i.side === side && i.key === key);
+  if (!item) return;
+  if (!confirm('Togliere l\'importo scritto a mano e tornare al dato di Finanza?')) return;
+  await saveCoverage(item, { amount: null });
+  render();
+}
+
+/* ⚠️ Il prompt si scrive qui e non a mano ogni volta: una domanda posta bene contiene i numeri
+   che la pagina già conosce (le quattro date, il fabbisogno voce per voce, le dotazioni), e
+   riscriverli a memoria in una chat è il modo più semplice di far ragionare l'IA su cifre
+   sbagliate. Il popup mostra il testo e lo copia: l'analisi si fa dove si preferisce. */
+const COVERAGE_PROMPTS = {
+  universita: () => {
+    const u = adaUniversita();
+    return `Fammi un'analisi dettagliata del costo di mantenimento di mia figlia fuori sede per studi
+universitari in Europa, su un orizzonte di ${u.anni} anni (laurea triennale + magistrale/specializzazione).
+
+Quando comincia: sta frequentando la ${ADA_SCUOLA.classe}ª superiore nell'anno scolastico
+${ADA_SCUOLA.annoScolastico}/${String(ADA_SCUOLA.annoScolastico + 1).slice(-2)}, quindi le mancano ${u.mancano} anni di scuola e l'università parte da
+settembre ${u.inizio}, per finire nel ${u.fine}. Tienine conto nella rivalutazione: i prezzi di allora non sono
+quelli di oggi.
+
+Confronta le principali città universitarie europee (indicativamente: Milano, Bologna, Roma, Madrid,
+Barcellona, Lisbona, Vienna, Monaco, Berlino, Amsterdam, Parigi, Dublino, Londra, Copenaghen) e per
+ciascuna dammi il costo ANNUO e il costo TOTALE sui ${u.anni} anni, in euro, distinguendo queste voci:
+
+- alloggio (posto letto in condivisione e monolocale, indica entrambi);
+- vitto e spesa quotidiana;
+- trasporti locali (abbonamento studenti);
+- tasse universitarie e contributi (distingui atenei pubblici e privati);
+- libri, materiale didattico, eventuale computer;
+- assicurazione sanitaria e spese mediche;
+- spese personali, sport, tempo libero;
+- viaggi di rientro a casa (stima 6-8 rientri all'anno dall'Italia meridionale).
+
+Poi:
+1. una tabella riassuntiva delle città ordinate dalla più economica alla più cara;
+2. il totale sui ${u.anni} anni in euro di oggi e rivalutato con un'inflazione del 2% annuo, tenendo conto che
+   la spesa comincia nel ${u.inizio};
+3. quanto bisognerebbe accantonare OGGI, in un'unica soluzione, per coprire quel totale, ipotizzando
+   un rendimento reale netto dell'1,5% e del 3% annuo (dammi entrambi gli scenari);
+4. in alternativa, quanto accantonare ogni mese da qui a settembre ${u.inizio};
+5. quali borse di studio, agevolazioni per reddito (ISEE), alloggi pubblici e programmi Erasmus
+   possono abbassare quel conto, e di quanto indicativamente.
+
+Indica sempre l'anno a cui si riferiscono i prezzi che usi e segnala quali cifre sono stime.`;
+  },
+
+  assicurazione: () => {
+    const eur   = n => n == null ? 'da definire' : fmtEUR(n);
+    const scen  = coverageScenarios();
+    const conti = scen.map(coverageScopertura);
+    // ⚠️ La voce dell'assicurazione resta fuori dall'elenco del suo stesso prompt: quello che si
+    // sta chiedendo è il premio, e il capitale è la somma delle ALTRE voci. Metterla fra i dati
+    // di partenza vorrebbe dire farsi ricalcolare una cifra che si è già scritta da soli.
+    // ⚠️ Le voci fuori dal calcolo restano fuori anche di qui: il prompt deve contenere gli
+    // stessi numeri che la pagina mostra, o l'IA ragionerebbe su un fabbisogno che non è quello.
+    const vociFab = coverageVociAttive('fabbisogno').filter(i => i.key !== 'assicurazione');
+    // ⚠️ Le dotazioni sono un valore solo, come nella pagina: elencarle per scenario ripeterebbe
+    // quattro volte lo stesso numero e farebbe cercare all'IA una differenza che non c'è.
+    const colOggi = coverageColonnaOggi();
+    const dot     = coverageTotaleA('dotazione', colOggi);
+    const acc     = scen.map(coverageAccordo);
+    const colonna = s => `${s.label} (${s.date ? fmtDate(s.date) : 'data da definire'}${s.anni != null ? `, fra ${s.anni.toFixed(1).replace('.', ',')} anni` : ''})`;
+    const voce = (i, s) => `  · ${s.label}: ${eur(coverageValoreA(i, s))}`;
+    const blocco = i => `- ${i.label}${coveragePeriodicita(i) === 'annuo'
+        ? ` — ${eur(coverageBase(i, scenarioEtichetta(scen)).value)} all'anno per gli anni che mancano:` : ' (una volta sola):'}
+${scen.map(s => voce(i, s)).join('\n')}`;
+    const premio = coverageBase(COVERAGE_ITEMS.find(i => i.key === 'assicurazione'), scenarioEtichetta(scen)).value;
+    return `Aiutami a dimensionare due coperture assicurative sulla mia famiglia, per il mercato italiano —
+una temporanea caso morte (TCM) e una copertura per invalidità permanente da infortunio e da malattia — e
+soprattutto a stimare quanto mi costerebbero all'anno.
+
+Questo è il quadro che ho già messo a fuoco. Il punto è che il fabbisogno non è un numero solo: dipende
+da quando smetto di lavorare, e gli scenari sono ${scen.length}. ${coverageMesi()
+  ? `Tutti gli importi qui sotto sono in EURO DI ${coverageMeseTesto(coverageMesi()).toUpperCase()}, cioè rivalutati del
+${rivalutaPct().toFixed(1).replace('.', ',')} % all'anno a partire da oggi, e gli anni che mancano sono contati da quella data.`
+  : `Tutti gli importi qui sotto sono in EURO DI OGGI,
+senza rivalutazione: dimmi tu se e come tenerne conto.`}
+
+LE DATE (la prima è un riferimento fisso: la pensione anticipata meno cinque anni):
+${scen.map(s => `- ${colonna(s)}`).join('\n')}
+
+FABBISOGNO — quello che servirebbe alla mia famiglia se io venissi a mancare o non potessi più lavorare,
+contato fino a ciascuna di quelle date:
+${vociFab.map(blocco).join('\n')}
+
+CAPITALE DA ASSICURARE — è la somma delle voci qui sopra, e le dotazioni NON sono state sottratte, per
+prudenza: TFR, case e portafogli il giorno che servissero potrebbero non essere liquidi né disponibili.
+${scen.map((s, k) => `  · ${s.label}: ${fmtEUR(conti[k].capitale)}${conti[k].capitaleMancanti ? ` (${conti[k].capitaleMancanti} voci ancora da quantificare)` : ''}`).join('\n')}
+
+DOTAZIONI — quello con cui la famiglia ci arriverebbe già oggi, al netto delle imposte. È un valore solo,
+uguale in tutti gli scenari: sono capitali che ci sono adesso e non li proietto in avanti.
+${coverageVociAttive('dotazione').map(i => `- ${i.label}: ${eur(coverageValoreA(i, colOggi))}`).join('\n')}
+Totale dotazioni: ${fmtEUR(dot.total)}${dot.mancanti ? ` (${dot.mancanti} voci ancora da quantificare)` : ''}
+
+ACCORDO CON L'AZIENDA — quello che l'azienda metterebbe per l'uscita. È l'unica cosa che cambia da uno
+scenario all'altro, perché esiste solo nei piani in cui esco prima; si somma alle dotazioni qui sopra:
+${scen.map((s, k) => `  · ${s.label}: ${eur(acc[k] ? acc[k].value : null)}${acc[k] && acc[k].anni ? ` (${acc[k].anni} anni di retribuzione)` : ' (nessun accordo in questo piano)'}`).join('\n')}
+
+SCOPERTURA — fabbisogno meno dotazioni e meno l'accordo, cioè quello che manca davvero tenendo conto
+di ciò che ho già e di ciò che incasserei uscendo:
+${scen.map((s, k) => `  · ${s.label}: ${fmtEUR(conti[k].scopertura)}`).join('\n')}
+
+${premio != null ? `Il premio che ho messo a preventivo oggi è ${fmtEUR(premio)} all'anno: dimmi se è realistico per i capitali di cui sopra.` : `Nel mio piano non ho ancora messo nessun premio: il numero che mi serve da te è proprio quello.`}
+
+Dati miei da completare prima di rispondere, chiedimeli se ti servono: età, stato di salute, se fumo,
+professione e reddito annuo netto, età e situazione di coniuge e figlia, eventuali coperture già in essere
+(polizze aziendali, CCNL, assicurazione legata al mutuo).
+
+Quello che ti chiedo:
+1. IL PREMIO ANNUO, che è la domanda principale: quanto costa in Italia assicurare i capitali qui sopra,
+   per fasce d'età (40, 45, 50, 55 anni), fumatore e non fumatore, a capitale costante e a capitale
+   decrescente. Dammi un intervallo e dimmi da cosa dipende;
+2. quale capitale TCM ha senso assicurare davvero in ciascuno scenario: quali voci del fabbisogno
+   vanno coperte per intero e quali no, e se e quanto ha senso scalare le dotazioni;
+3. quale degli scenari conviene prendere come riferimento per la polizza, e perché;
+4. per quanti anni tenere la copertura e se conviene capitale costante o decrescente, viste le voci
+   legate al mutuo e agli studi che si esauriscono nel tempo — e come far combaciare la scadenza della
+   polizza con la data che avrò scelto;
+5. la stessa cosa per l'invalidità permanente: quale capitale o rendita, quale soglia di invalidità
+   (franchigia), e la differenza fra copertura da infortunio e da malattia — quest'ultima è quella che
+   di solito manca. E quanto costa in più;
+6. le clausole su cui stare attenti nei contratti italiani: questionario sanitario e dichiarazioni,
+   carenze, esclusioni, rivalutazione, vincolo a favore della banca sul mutuo, tassazione e detraibilità
+   fiscale dei premi, designazione dei beneficiari;
+7. se conviene una polizza sola o due contratti separati, e se ha senso affiancare una copertura
+   temporanea caso morte a capitale decrescente legata al mutuo.
+
+Dammi i numeri in euro e spiegami il ragionamento che c'è dietro ciascuno, non solo il risultato.`;
+  },
+};
+
+function openCoveragePromptModal(key) {
+  const titolo = key === 'assicurazione'
+    ? COVERAGE_ASSICURAZIONE.label
+    : (COVERAGE_ITEMS.find(i => i.prompt === key)?.label || '');
+  const testo = COVERAGE_PROMPTS[key]?.();
+  if (!testo) return;
+  openModal(`💬 ${titolo}`, `
+    <p class="text-muted text-sm mb-12">Copia questo testo e incollalo in una chat con l'IA che preferisci.
+    I numeri che Finanza già conosce sono dentro il prompt: non riscriverli a memoria.</p>
+    <textarea id="coverage-prompt-text" class="form-input mono" rows="16" readonly style="font-size:.72rem">${esc(testo)}</textarea>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-action="close-modal">Chiudi</button>
+      <button type="button" class="btn btn-primary" data-action="coverage-prompt-copy">📋 Copia il prompt</button>
+    </div>
+  `, null);
+}
+
+async function copyCoveragePrompt(btn) {
+  const ta = $('coverage-prompt-text');
+  if (!ta) return;
+  try {
+    await navigator.clipboard.writeText(ta.value);
+  } catch {
+    // Fuori da https e in qualche WebView la clipboard non c'è: si seleziona il testo, così
+    // resta comunque un modo di portarselo via.
+    ta.focus(); ta.select();
+    alert('Copia non riuscita: il testo è selezionato, copialo a mano.');
+    return;
+  }
+  const orig = btn.textContent;
+  btn.textContent = '✓ Copiato';
+  setTimeout(() => { btn.textContent = orig; }, 1500);
+}
 /* ── Movimenti del conto di Rosa ──────────────────────────────
    Il conto si collega come tutti gli altri (Configurazione → 🏦 Banche e Conti) e si spunta
    come «🌹 Danaro di Rosa». Qui i movimenti si leggono e si archiviano in
@@ -4064,7 +5954,7 @@ function renderPrezzi() {
 
   let rows = products.map(p => {
     const l = latestMap.get(p.symbol);
-    return { symbol: p.symbol, name: p.name, currency: p.currency, asset_type: p.asset_type, latest: l, haPrezzoOggi: hasPriceOggi.has(p.symbol) };
+    return { symbol: p.symbol, name: p.name, description: p.description, currency: p.currency, asset_type: p.asset_type, latest: l, haPrezzoOggi: hasPriceOggi.has(p.symbol) };
   });
 
   // Aggiungi simboli in price_history ma non in products
@@ -4108,7 +5998,7 @@ function renderPrezzi() {
               : '<span class="badge badge-r-medio">Non oggi</span>';
           return `<tr${rowClass} data-action="price-detail" data-symbol="${r.symbol}">
             <td class="mono fw-600">${r.symbol}</td>
-            <td class="text-muted text-sm" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${r.name || '—'}</td>
+            <td class="text-muted text-sm" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${r.name || '—'}${infoProdotto(r)}</td>
             <td>${r.asset_type ? assetBadge(r.asset_type) : '—'}</td>
             <td class="mono fw-600">${r.latest ? fmtEURc(r.latest.price) : '—'}</td>
             <td class="mono text-sm">${r.latest ? fmtDate(r.latest.price_date) : '—'}</td>
@@ -4439,6 +6329,11 @@ function openNewProductModal(productId = null) {
           </select>
         </div>
       </div>
+      <div class="form-group">
+        <label class="form-label">Descrizione <span class="text-muted text-sm">(che cos'è questo strumento: se è un fondo, che cosa contiene)</span></label>
+        <textarea name="description" class="form-input" rows="4"
+          placeholder="ETF azionario che replica l'indice MSCI Europe: circa 400 società a grande e media capitalizzazione di 15 paesi europei sviluppati. Ad accumulazione, replica fisica.">${esc(prod?.description || '')}</textarea>
+      </div>
       <div class="form-divider">Tag</div>
       ${tagSelectsHtml(prod?.tags || {})}
       <div class="modal-footer">
@@ -4454,6 +6349,10 @@ function openNewProductModal(productId = null) {
       asset_type: data.asset_type, exchange: (data.exchange || '').trim().toUpperCase(),
       currency: data.currency, tags,
       isin: (data.isin || '').trim().toUpperCase() || null,
+      // Casella vuota = NULL e non stringa vuota: «non l'ho ancora scritta» è la
+      // stessa scelta delle caselle di `fnz_income`, ed è quello che la ℹ️ guarda
+      // per decidere se comparire.
+      description: (data.description || '').trim() || null,
     };
     if (prod) await sbUpd('fnz_products', `id=eq.${prod.id}`, payload);
     else      await sbIns('fnz_products', { ...payload, user_id: S.session.user.id });
@@ -4758,6 +6657,7 @@ function openPositionTransactionsModal(productId) {
   const today = new Date().toISOString().slice(0, 10);
 
   openModal(`Transazioni: ${product.symbol}`, `
+    <div class="text-muted text-sm" style="margin-bottom:12px">${esc(product.name)}${product.description ? `<div style="margin-top:4px">${esc(product.description)}</div>` : ''}</div>
     <div style="margin-bottom:16px;display:flex;gap:8px;align-items:center">
       <button class="btn btn-primary btn-sm" data-action="new-transaction" data-portfolio-id="${portfolioId}" data-product-id="${productId}">+ Nuova transazione</button>
       <button class="btn btn-outline btn-sm" data-action="reload-position-modal" data-product-id="${productId}">🔄 Aggiorna</button>
@@ -4793,6 +6693,7 @@ function openDossierPositionTransactionsModal(productId) {
   const txs = S.transactions.filter(t => t.dossier_id === dossierId && t.product_id === productId);
 
   openModal(`Transazioni: ${product.symbol}`, `
+    <div class="text-muted text-sm" style="margin-bottom:12px">${esc(product.name)}${product.description ? `<div style="margin-top:4px">${esc(product.description)}</div>` : ''}</div>
     <div style="margin-bottom:16px;display:flex;gap:8px;align-items:center">
       <button class="btn btn-primary btn-sm" data-action="new-transaction" data-dossier-id="${dossierId}" data-product-id="${productId}">+ Nuova transazione</button>
       <button class="btn btn-outline btn-sm" data-action="reload-dossier-position-modal" data-product-id="${productId}">🔄 Aggiorna</button>
@@ -5710,6 +7611,21 @@ function openOtherAssetModal(assetId = null, preType = null, preTitle = null) {
           <input name="ownership_percentage" type="number" step="any" min="0" max="100" class="form-input mono" required value="${a?.ownership_percentage || '100'}" />
         </div>
       </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Tassazione</label>
+          <select name="tax_regime" class="form-input form-select">
+            <option value="">— Non indicata (nessuna imposta stimata)</option>
+            ${ASSET_TAX_REGIMES.map(r => `<option value="${r.key}" ${a?.tax_regime === r.key ? 'selected' : ''}>${r.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Costo di acquisto (€)</label>
+          <input name="cost_basis" type="number" step="any" min="0" class="form-input mono"
+                 placeholder="vuoto = plusvalenza non calcolabile" value="${a?.cost_basis ?? ''}" />
+        </div>
+      </div>
+      <p class="text-muted text-sm mb-12">Il netto si usa nelle 🛡️ Possibili soluzioni, fra le dotazioni. La tassa si calcola sulla plusvalenza (valore − costo), tranne il TFR che è tassato per intero: lì il costo non serve. L'aliquota del TFR è una stima — dipende dal tuo reddito di riferimento degli ultimi cinque anni.</p>
       <div class="form-group">
         <label class="form-label">Note</label>
         <textarea name="notes" class="form-input" rows="2" placeholder="Opzionale">${a?.notes || ''}</textarea>
@@ -5742,6 +7658,10 @@ function openOtherAssetModal(assetId = null, preType = null, preTitle = null) {
       valuation_date: data.valuation_date,
       ownership_percentage: parseFloat(data.ownership_percentage),
       notes: data.notes.trim(),
+      // Vuoto resta vuoto e non diventa zero: «non l'ho indicato» e «costo zero» darebbero due
+      // imposte diverse sullo stesso asset.
+      tax_regime: data.tax_regime || null,
+      cost_basis: data.cost_basis === '' ? null : parseFloat(data.cost_basis),
     };
     
     if (isEdit) await sbUpd('fnz_other_assets', `id=eq.${a.id}`, payload);
@@ -6376,6 +8296,7 @@ function render() {
     case 'other-assets':       renderOtherAssets();        break;
     case 'reddito':            renderReddito();            break;
     case 'previdenza':         renderPrevidenza();         break;
+    case 'coperture':          renderCoperture();          break;
     case 'danaro-rosa':        renderDanaroRosa();         break;
     case 'conto-risparmio':    renderContoRisparmio();     break;
     case 'configurazione':     renderConfigurazione();     break;
@@ -6601,6 +8522,23 @@ document.addEventListener('click', async e => {
     case 'new-pension-contribution':  openPensionContributionModal(null); break;
     case 'edit-pension-contribution': openPensionContributionModal(t.dataset.id); break;
     case 'del-pension-contribution':  await deletePensionContribution(t.dataset.id); break;
+    // ⏳ Macchina del tempo: `data-mesi` porta a un mese preciso (⏮ Oggi = 0), `data-delta` si
+    // muove di uno. Il valore si legge con `!= null` e non con la verità, o «0» non passerebbe.
+    case 'cov-time':
+      S.covMesi = t.dataset.mesi != null
+        ? parseInt(t.dataset.mesi, 10)
+        : coverageMesi() + parseInt(t.dataset.delta, 10);
+      renderCoperture();
+      break;
+    case 'cov-zero':              vaiAScoperturaZero(t.dataset.key); break;
+    case 'edit-uscita':           openUscitaModal(); break;
+    case 'edit-accordo':          openAccordoModal(); break;
+    case 'edit-scenario-nota':    openScenarioNotaModal(t.dataset.key); break;
+    case 'edit-coverage':         openCoverageModal(t.dataset.side, t.dataset.key); break;
+    case 'coverage-toggle':       await toggleCoverageEsclusa(t.dataset.side, t.dataset.key); break;
+    case 'coverage-reset':        await resetCoverageAmount(t.dataset.side, t.dataset.key); break;
+    case 'coverage-prompt':       openCoveragePromptModal(t.dataset.key); break;
+    case 'coverage-prompt-copy':  await copyCoveragePrompt(t); break;
     case 'rosa-bank-read':    openRosaBankModal(); break;
     case 'rosa-bank-load':    await loadRosaBankMovements(); break;
     case 'rosa-bank-confirm': await confirmRosaBankRead(); break;
@@ -6610,6 +8548,10 @@ document.addEventListener('click', async e => {
         await loadRosaTransactions();
         renderDanaroRosa();
       }
+      break;
+    case 'prod-info':
+      // Toccandola resta aperto: sul telefono non c'è nessun «esce col mouse».
+      if (prodTipFisso === t) chiudiProdTip(); else { prodTipFisso = t; mostraProdTip(t); }
       break;
     case 'new-product':     openNewProductModal(); break;
     case 'edit-product':    openNewProductModal(t.dataset.id); break;
@@ -6702,6 +8644,24 @@ function closeMobileNav() {
   document.getElementById('mobile-nav-overlay').classList.remove('open');
 }
 document.addEventListener('click', e => { if (e.target === $('modal-overlay')) closeModal(); });
+
+/* Il riquadro della descrizione: col mouse si apre passandoci sopra, col dito
+   toccando la ℹ️ (case 'prod-info'). ⚠️ La chiusura al clic altrove sta in
+   cattura: nella fase di bolla arriverebbe **dopo** il case che lo riapre, e la
+   ℹ️ toccata due volte non si chiuderebbe mai. */
+document.addEventListener('mouseover', e => {
+  const b = e.target.closest('.prod-info');
+  if (b && !prodTipFisso) mostraProdTip(b);
+});
+document.addEventListener('mouseout', e => {
+  const b = e.target.closest('.prod-info');
+  if (b && !prodTipFisso && !b.contains(e.relatedTarget)) chiudiProdTip();
+});
+document.addEventListener('click', e => { if (!e.target.closest('.prod-info')) chiudiProdTip(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') chiudiProdTip(); });
+// Il riquadro è in `fixed`: scorrendo resterebbe fermo mentre la ℹ️ se ne va.
+window.addEventListener('scroll', chiudiProdTip, true);
+window.addEventListener('resize', chiudiProdTip);
 document.addEventListener('click', e => { if (e.target === $('hist-modal-overlay')) closeHistModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeHistModal(); } });
 document.getElementById('hist-modal-close').addEventListener('click', closeHistModal);
@@ -6904,6 +8864,70 @@ if (window.AndroidBridge && window.AndroidBridge.isAndroid()) {
     if (el) el.style.display = 'none';
   });
 }
+
+/* ── Il tasto «indietro» di Android e i popup ──────────────────────────────
+   ⚠️ Dentro un popup l'indietro usciva dalla PAGINA: la WebView non ha niente in cronologia,
+   quindi tornava ad AppSphere buttando via quel che si stava scrivendo. Un popup non è una
+   pagina, ma su Android deve comportarsi come tale — l'indietro è il gesto con cui si chiude
+   qualunque cosa si sia aperta.
+
+   Aprendo un popup si spinge una voce di cronologia; l'indietro la consuma e qui sotto si chiude
+   il popup invece di lasciare la pagina. Chiudendolo col ✕ la voce si consuma da sé, o ogni
+   apri-e-chiudi ne lascerebbe una dietro e dopo cinque popup servirebbero cinque indietro per
+   uscire.
+
+   ⚠️ L'apertura NON si intercetta avvolgendo le funzioni che aprono i popup: in queste pagine
+   sono decine, alcune sono `onclick` scritti nell'HTML e altre non hanno nemmeno un nome. Si
+   guarda invece quando l'overlay diventa visibile — l'unica cosa che tutti i popup hanno in
+   comune, comunque siano stati aperti — e si riconosce dallo stile calcolato, non dal nome della
+   classe, che in queste pagine è ora `hidden`, ora `active`, ora `open`.
+
+   ⚠️ La voce si spinge UNA SOLA VOLTA anche con più popup aperti uno sopra l'altro: sono
+   contenuti nella stessa finestra, non schermate, e due voci vorrebbero dire due indietro per
+   chiudere una cosa sola. L'indietro chiude l'ultimo aperto.
+
+   ⚠️ Il consumo controlla `history.state`: se nel frattempo la pagina ha spinto una voce sua (un
+   cambio di vista) la nostra non è più in cima, e un `history.back()` cieco tornerebbe indietro
+   di una schermata invece di togliere la voce del popup.
+
+   ⚠️ Questo blocco è UGUALE in tutte le app della suite: se lo correggi qui, portalo anche
+   nelle altre (l'elenco dei popup è l'unica cosa che cambia). */
+(function guardiaIndietroPopup(elenco) {
+  const visibile = el => el && getComputedStyle(el).display !== 'none';
+  const aperti = () => elenco.flatMap(p =>
+    [...document.querySelectorAll(p.sel)].filter(visibile).map(el => ({ el, chiudi: p.chiudi })));
+
+  let spinta = false;
+
+  function controlla() {
+    const n = aperti().length;
+    if (n && !spinta) { spinta = true; history.pushState({ __popup: true }, ''); }
+    else if (!n && spinta) {
+      spinta = false;
+      if (history.state && history.state.__popup) history.back();
+    }
+  }
+
+  function avvia() {
+    const osservatore = new MutationObserver(controlla);
+    elenco.forEach(p => document.querySelectorAll(p.sel).forEach(el =>
+      osservatore.observe(el, { attributes: true, attributeFilter: ['class', 'style'] })));
+    controlla();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
+  else avvia();
+
+  window.addEventListener('popstate', () => {
+    const a = aperti();
+    if (!a.length) return;          // nessun popup: l'indietro fa quel che ha sempre fatto
+    spinta = false;
+    const ultimo = a[a.length - 1];
+    try { ultimo.chiudi(ultimo.el); } catch (err) { console.warn('indietro:', err); }
+  });
+})([
+  { sel: '#modal-overlay',      chiudi: () => closeModal() },
+  { sel: '#hist-modal-overlay', chiudi: () => closeHistModal() },
+]);
 </script>
 </body>
 </html>

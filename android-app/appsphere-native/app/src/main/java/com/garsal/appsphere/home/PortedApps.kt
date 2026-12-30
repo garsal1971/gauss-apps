@@ -5,12 +5,17 @@ object Route {
     const val HOME = "home"
     const val SPUNTIAMOLA = "spuntiamola"
     const val OBIETTIVI = "obiettivi"
+
+    /** L'elenco degli obiettivi: un passo dentro il piano, non la home. */
+    const val OBIETTIVI_ELENCO = "obiettivi-elenco"
     const val EVENTS_LOG = "eventslog"
     const val TASKS = "tasks"
     const val TA_FIRI = "tafiri"
     const val PESO = "peso"
     const val MEMO = "memo"
     const val ABITUATI = "abituati"
+    const val CALORIE = "calorie"
+    const val FORZIERE = "forziere"
 }
 
 /**
@@ -64,6 +69,11 @@ object AppSenzaPunti {
 
     private val file = setOf(
         "spuntiamola.html",
+        // ⚠️ `calorie.html` resta in elenco anche adesso che la sua riga di
+        // `cm_apps` è spenta e non ha più una bolla: la striscia di giorni
+        // dentro il target non è un punteggio, e se un giorno quella riga
+        // tornasse accesa la risposta dev'essere ancora questa. Un elenco che
+        // dimentica il caso spento è un totale sbagliato che nessuno vede.
         "calorie.html",
         "obiettivi.html",
         "memo.html",
@@ -72,6 +82,7 @@ object AppSenzaPunti {
         "casaterrasini.html",
         "contabilita.html",
         "cost-analysis.html",
+        "forziere.html",
     )
 
     /** Vero se il numero di quell'app è un punteggio, e quindi si mostra e si somma. */
@@ -87,19 +98,17 @@ object PortedApps {
             descrizioneDiRipiego = "Conto alla rovescia a spunte",
             coloreDiRipiego = "#7C3AED",
         ),
-        // ⚠️ Obiettivi è **sospesa in home, non rimossa dal progetto**: le sue
-        // schermate (`obiettivi/`) e la rotta `Route.OBIETTIVI` restano dove
-        // sono, compilate e funzionanti, e per rimetterla in home basta
-        // riattivare questa riga. Sul web e nell'APK WebView non cambia niente:
-        // `cm_apps` non è stata toccata, quindi la bolla di Obiettivi è ancora
-        // lì e apre `obiettivi.html` come sempre.
-        //
-        //  "obiettivi.html" to AppPortata(
-        //      route = Route.OBIETTIVI,
-        //      titoloDiRipiego = "Obiettivi",
-        //      descrizioneDiRipiego = "Obiettivi annuali e trimestrali",
-        //      coloreDiRipiego = "#0891B2",
-        //  ),
+        // ⚠️ La bolla porta al **📆 Piano quotidiano** e non all'elenco degli
+        // obiettivi: è la pagina che `obiettivi.html` apre per prima, e l'unica
+        // di quelle che si aprono col telefono in mano — le azioni si chiudono
+        // nel momento in cui si sono fatte, non la sera al computer. Obiettivi
+        // era **sospesa in home** finché il nativo non le aveva: ora ce l'ha.
+        "obiettivi.html" to AppPortata(
+            route = Route.OBIETTIVI,
+            titoloDiRipiego = "Obiettivi",
+            descrizioneDiRipiego = "Il piano di oggi",
+            coloreDiRipiego = "#0891B2",
+        ),
         "tasks.html" to AppPortata(
             route = Route.TASKS,
             titoloDiRipiego = "Tasks",
@@ -130,10 +139,32 @@ object PortedApps {
             descrizioneDiRipiego = "Schede e appunti",
             coloreDiRipiego = "#2563EB",
         ),
+        // ⚠️ `calorie.html` NON è più qui, e `Route.CALORIE` invece resta.
+        // Dal 9 settembre 2026 il peso e il diario alimentare sono un'app sola —
+        // sul web una pagina sola, `weight-quest.html` con sette viste — quindi
+        // in home c'è una bolla e non due. Al diario si arriva dal 🍽️ nella
+        // barra di «Ti pisasti?», che è la stessa distanza che ha di là, dove
+        // ⚖️ Peso e 📓 Diario sono due voci della stessa barra.
+        //
+        // Toglierlo di qui e spegnere la riga in `cm_apps` sono la STESSA
+        // modifica e vanno insieme: la riga spenta non arriva più a questo
+        // registro, quindi lasciarcelo sarebbe una voce inerte che torna a
+        // disegnare una seconda bolla il giorno che qualcuno riaccende la riga.
+        // ⚠️ La bolla di Forziere ha `riservato = true` in `cm_apps`, quindi si
+        // vede **solo in modalità nascosta** — come Finanza, e per la stessa
+        // ragione: un forziere annunciato in home a chiunque guardi lo schermo
+        // da sopra la spalla è metà del lavoro buttato. Il filtro lo fa già
+        // `HomeRepository`, qui non c'è niente di diverso da dire.
+        "forziere.html" to AppPortata(
+            route = Route.FORZIERE,
+            titoloDiRipiego = "🔐 Forziere",
+            descrizioneDiRipiego = "I file al sicuro, cifrati end-to-end",
+            coloreDiRipiego = "#1F2937",
+        ),
         "weight-quest.html" to AppPortata(
             route = Route.PESO,
-            titoloDiRipiego = "Ti pisasti?",
-            descrizioneDiRipiego = "Il peso, giorno per giorno",
+            titoloDiRipiego = "Peso e Calorie",
+            descrizioneDiRipiego = "Il peso e il diario alimentare",
             coloreDiRipiego = "#00B894",
         ),
     )

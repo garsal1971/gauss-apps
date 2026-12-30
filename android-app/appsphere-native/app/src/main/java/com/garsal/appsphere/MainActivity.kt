@@ -1,9 +1,14 @@
 package com.garsal.appsphere
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -34,28 +40,26 @@ import androidx.navigation.compose.rememberNavController
 import com.garsal.appsphere.core.AppSphereTheme
 import com.garsal.appsphere.core.AuthRepo
 import com.garsal.appsphere.core.BiometricGate
-import com.garsal.appsphere.core.CerchiOlimpici
+import com.garsal.appsphere.core.Condivisione
+import com.garsal.appsphere.core.LogoAppSphere
 import com.garsal.appsphere.core.Palette
 import com.garsal.appsphere.abituati.AbituatiScreen
+import com.garsal.appsphere.calorie.CalorieScreen
 import com.garsal.appsphere.core.Supabase
 import com.garsal.appsphere.eventslog.EventsLogScreen
+import com.garsal.appsphere.frz.ForziereScreen
 import com.garsal.appsphere.home.HomeScreen
-import com.garsal.appsphere.home.PortedApps
 import com.garsal.appsphere.home.Route
 import com.garsal.appsphere.memo.MemoScreen
+import com.garsal.appsphere.notifiche.Notifiche
+import com.garsal.appsphere.notifiche.Push
 import com.garsal.appsphere.obiettivi.ObiettiviScreen
+import com.garsal.appsphere.obiettivi.PianoScreen
 import com.garsal.appsphere.peso.PesoScreen
 import com.garsal.appsphere.spuntiamola.SpuntiamolaScreen
 import com.garsal.appsphere.tafiri.TaFiriScreen
 import com.garsal.appsphere.tasks.TasksScreen
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-
-/**
- * La schermata da aprire appena si è dentro. Sta fuori dall'Activity perché
- * fra la richiesta e la navigazione possono esserci il login e l'impronta.
- */
-private val rottaChiesta = MutableStateFlow<String?>(null)
 
 /**
  * Unica Activity dell'app: tutto il resto è Compose.
@@ -76,9 +80,10 @@ class MainActivity : FragmentActivity() {
         // iniziale (app chiusa) sia in onNewIntent (app già aperta): vanno
         // gestiti tutti e due, o il login riesce solo in uno dei due casi.
         gestisciDeepLink(intent)
-        // Una ricreazione porta ancora l'intent di partenza: la schermata
-        // chiesta allora non va riaperta.
-        if (savedInstanceState == null) leggiRottaChiesta(intent)
+
+        // Il tasto «Condividi» di un'altra app: come il deep link, può arrivare
+        // sia come intent iniziale (app chiusa) sia in onNewIntent.
+        gestisciCondivisione(intent)
 
         setContent {
             AppSphereTheme {
@@ -91,20 +96,48 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         gestisciDeepLink(intent)
-        leggiRottaChiesta(intent)
+        gestisciCondivisione(intent)
     }
 
     /**
-     * La schermata chiesta da «Home Sfere» toccando una sfera (extra `route`).
+     * Accoglie un testo condiviso da un'altra app (`ACTION_SEND` +
+     * `text/plain`) e lo mette in [Condivisione], da dove Memo lo prende per
+     * aprire una scheda 🔗 Link già compilata.
      *
-     * Si accettano solo le rotte del registro: l'Activity è esportata, e una
-     * rotta sconosciuta farebbe cadere la navigazione. Riaprendo dalle app
-     * recenti Android ripropone l'intent di allora, che non è una richiesta.
+     * ⚠️ **L'intent-filter lo dichiara solo questa APK** — vedi [Condivisione]:
+     * dichiarandolo anche nell'APK WebView, nel menù «Condividi» comparirebbero
+     * due voci indistinguibili.
+     *
+     * ⚠️ **Qui non si apre niente**: fra il tocco su «Salva in Memo» e la
+     * schermata di Memo ci stanno lo sblocco con l'impronta e, la prima volta,
+     * il login nel browser. Chi la mostra è la navigazione, quando c'è qualcosa
+     * da mostrare.
+     *
+     * ⚠️ **Una condivisione si consuma una volta sola**, per la stessa ragione
+     * del deep link: `getIntent()` continua a restituire quello di partenza per
+     * tutta la vita dell'Activity, e a ogni ricreazione — cambio di tema, di
+     * lingua, ritorno dopo che il sistema ha ucciso il processo — si
+     * riaprirebbe la stessa scheda, giorni dopo, senza che nessuno abbia
+     * condiviso niente.
      */
-    private fun leggiRottaChiesta(intent: Intent?) {
-        val rotta = intent?.getStringExtra("route") ?: return
-        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        if (PortedApps.perHtmlFile.values.any { it.route == rotta }) rottaChiesta.value = rotta
+    private fun gestisciCondivisione(intent: Intent?) {
+        if (intent == null) return
+        if (intent.action != Intent.ACTION_SEND || intent.type != "text/plain") return
+
+        val testo = intent.getStringExtra(Intent.EXTRA_TEXT)
+        val oggetto = intent.getStringExtra(Intent.EXTRA_SUBJECT).orEmpty()
+
+        // Consumato: né questa chiamata né una futura ricreazione lo rivedranno.
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        intent.removeExtra(Intent.EXTRA_SUBJECT)
+        setIntent(intent)
+
+        if (testo.isNullOrBlank()) {
+            Log.w("AppSphere", "condivisione senza testo: niente da aprire")
+            return
+        }
+        Log.d("AppSphere", "condiviso: ${testo.take(120)}")
+        Condivisione.ricevi(testo = testo, oggetto = oggetto)
     }
 
     /**
@@ -214,6 +247,34 @@ private fun AppRoot(activity: FragmentActivity) {
         }
     }
 
+    // ── Le notifiche push ────────────────────────────────────────────────
+    //
+    // ⚠️ Dopo lo sblocco e non prima: la richiesta del permesso è una finestra
+    // di sistema, e chiederla mentre è a schermo quella della biometrica ne
+    // annullerebbe una delle due — quale, dipende dal telefono.
+    val context = LocalContext.current
+    val chiediNotifiche = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concesso ->
+        Log.i("AppSphere", "permesso notifiche: $concesso")
+    }
+    LaunchedEffect(stato, sbloccato) {
+        if (stato != AuthRepo.State.DENTRO || !sbloccato) return@LaunchedEffect
+        Notifiche.creaCanale(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            chiediNotifiche.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        // ⚠️ Il token si riscrive a OGNI avvio, anche col permesso negato: FCM
+        // lo rigenera da sé, e una riga vecchia in `cm_push_devices` è un
+        // indirizzo che non risponde più. Col permesso negato la push arriva e
+        // non si vede — ma il giorno che lo si concede dalle impostazioni di
+        // sistema funziona senza dover riaprire nulla.
+        Push.registra(context)
+    }
+
     when {
         stato == AuthRepo.State.CARICAMENTO && !attesaScaduta -> SchermataAttesa()
         stato == AuthRepo.State.CARICAMENTO || stato == AuthRepo.State.FUORI -> SchermataLogin()
@@ -228,7 +289,18 @@ private fun AppRoot(activity: FragmentActivity) {
 @Composable
 private fun Navigazione() {
     val nav = rememberNavController()
-    val chiesta by rottaChiesta.collectAsStateWithLifecycle()
+
+    // Una condivisione in attesa porta a Memo, che è l'unica schermata che sa
+    // cosa farsene. ⚠️ Se Memo è già a schermo non si naviga affatto: una
+    // seconda copia sulla pila vorrebbe dire due indietro per uscirne, e la
+    // scheda la apre comunque MemoScreen, che il flusso lo guarda per conto suo.
+    val condiviso by Condivisione.inArrivo.collectAsStateWithLifecycle()
+    LaunchedEffect(condiviso) {
+        if (condiviso != null && nav.currentDestination?.route != Route.MEMO) {
+            nav.navigate(Route.MEMO)
+        }
+    }
+
     NavHost(navController = nav, startDestination = Route.HOME) {
         composable(Route.HOME) {
             HomeScreen(onApriApp = { rotta -> nav.navigate(rotta) })
@@ -236,7 +308,18 @@ private fun Navigazione() {
         composable(Route.SPUNTIAMOLA) {
             SpuntiamolaScreen(onIndietro = { nav.popBackStack() })
         }
+        // ⚠️ La bolla di Obiettivi apre il **📆 Piano quotidiano**, che è la
+        // pagina che `obiettivi.html` apre per prima: da lì si chiude quel che
+        // si è fatto, che è la ragione per cui questa app sta sul telefono.
+        // L'elenco degli obiettivi con le sue metriche resta un passo più in
+        // là, dal 🎯 nella barra.
         composable(Route.OBIETTIVI) {
+            PianoScreen(
+                onIndietro = { nav.popBackStack() },
+                onApriObiettivi = { nav.navigate(Route.OBIETTIVI_ELENCO) },
+            )
+        }
+        composable(Route.OBIETTIVI_ELENCO) {
             ObiettiviScreen(onIndietro = { nav.popBackStack() })
         }
         composable(Route.TASKS) {
@@ -248,8 +331,15 @@ private fun Navigazione() {
         composable(Route.TA_FIRI) {
             TaFiriScreen(onIndietro = { nav.popBackStack() })
         }
+        // ⚠️ La bolla è UNA per il peso e le calorie, come sul web, dove sono
+        // una pagina sola: il diario alimentare si apre dal 🍽️ nella barra di
+        // «Ti pisasti?». Senza quel passaggio le schermate di `calorie/`
+        // resterebbero scritte e irraggiungibili.
         composable(Route.PESO) {
-            PesoScreen(onIndietro = { nav.popBackStack() })
+            PesoScreen(
+                onIndietro = { nav.popBackStack() },
+                onApriCalorie = { nav.navigate(Route.CALORIE) },
+            )
         }
         composable(Route.MEMO) {
             MemoScreen(onIndietro = { nav.popBackStack() })
@@ -257,15 +347,11 @@ private fun Navigazione() {
         composable(Route.ABITUATI) {
             AbituatiScreen(onIndietro = { nav.popBackStack() })
         }
-    }
-
-    // Dopo il NavHost: prima il grafo non c'è ancora e navigare solleverebbe.
-    LaunchedEffect(chiesta) {
-        val rotta = chiesta ?: return@LaunchedEffect
-        rottaChiesta.value = null
-        // Se è già aperta la si lascia com'è, con quel che si stava scrivendo.
-        if (nav.currentDestination?.route != rotta) {
-            nav.navigate(rotta) { popUpTo(Route.HOME) }
+        composable(Route.FORZIERE) {
+            ForziereScreen(onIndietro = { nav.popBackStack() })
+        }
+        composable(Route.CALORIE) {
+            CalorieScreen(onIndietro = { nav.popBackStack() })
         }
     }
 }
@@ -290,7 +376,7 @@ private fun SchermataLogin() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            CerchiOlimpici(Modifier.size(120.dp))
+            LogoAppSphere(Modifier.size(120.dp))
             Text(
                 text = "AppSphere",
                 style = MaterialTheme.typography.headlineMedium,
@@ -344,7 +430,7 @@ private fun SchermataBloccata(rifiutata: Boolean, onRiprova: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            CerchiOlimpici(Modifier.size(96.dp))
+            LogoAppSphere(Modifier.size(96.dp))
             Text(
                 text = if (rifiutata) "App bloccata" else "Sblocca AppSphere",
                 style = MaterialTheme.typography.titleLarge,

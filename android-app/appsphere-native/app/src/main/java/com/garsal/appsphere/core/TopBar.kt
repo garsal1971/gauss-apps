@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * La barra blu con i cerchi olimpici, uguale al `#garsal-top-bar` che tutte le
+ * La barra blu col logo di AppSphere, uguale al `#garsal-top-bar` che tutte le
  * pagine web hanno in cima.
  *
  * ⚠️ **Due cose che sembrano dettagli e invece tagliavano il titolo.**
@@ -81,7 +81,11 @@ fun GarsalTopBar(
                     .clickable(onClick = onIndietro),
             )
         } else {
-            CerchiOlimpici(Modifier.size(34.dp * scala))
+            // ⚠️ Il marchio è quello dell'icona di lancio — i cinque cerchi —
+            // e non più i cerchi olimpici, che qui erano rimasti indietro
+            // rispetto al launcher. Il disco bianco serve: la barra è blu e il
+            // cerchio centrale del marchio è blu pure lui.
+            LogoAppSphere(Modifier.size(34.dp * scala), disco = true)
         }
 
         Text(
